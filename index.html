@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="YDS Vault" />
+  <title>YDS Vault Trainer</title>
+  <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%2338bdf8' stroke-width='16'/%3E%3Ctext x='50%25' y='46%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='148' fill='%2338bdf8'%3EYDS%3C/text%3E%3Ctext x='50%25' y='72%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='68' fill='%23f8fafc'%3EVAULT%3C/text%3E%3C/svg%3E" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Ctext x='50%25' y='46%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='148' fill='%2338bdf8'%3EYDS%3C/text%3E%3Ctext x='50%25' y='72%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='68' fill='%23f8fafc'%3EVAULT%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --card-2: #1a243d;
+      --border: #263354;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.2);
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 13px; color: #0b0f19;
+      letter-spacing: -0.5px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+    .header-actions { display: flex; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: var(--accent);
+      color: #0b0f19;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-green { background: rgba(34, 197, 94, 0.16); border-color: var(--green); color: #4ade80; }
+    .btn-red { background: rgba(239, 68, 68, 0.16); border-color: var(--red); color: #f87171; }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fbbf24; }
+
+    .container { width: 100%; max-width: 640px; margin: 0 auto; padding: 14px 16px; flex: 1; }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Flashcard */
+    .flashcard {
+      background: linear-gradient(180deg, var(--card) 0%, #0f1626 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      position: relative;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .tag {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent);
+      letter-spacing: 0.4px;
+    }
+    .status-pill {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .status-hard { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .status-mastered { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .status-new { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+
+    .word-center { text-align: center; margin: 22px 0; }
+    .word-title { font-size: 32px; font-weight: 900; letter-spacing: -0.5px; margin: 0 0 8px; }
+    .ipa-row {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px;
+    }
+    .ipa { font-family: "Lucida Sans Unicode", "DejaVu Sans", sans-serif; color: var(--accent); font-size: 15px; }
+    .audio-btn {
+      background: var(--accent); color: #0b0f19; border: none;
+      width: 32px; height: 32px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 15px; cursor: pointer;
+      font-weight: bold;
+    }
+    .audio-btn.playing { animation: pulse 0.7s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
+
+    .reveal-box {
+      border-top: 1px dashed var(--border);
+      padding-top: 16px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .tr-meaning { font-size: 20px; font-weight: 800; color: #4ade80; margin-bottom: 8px; }
+    .example-sentence {
+      font-size: 14px; line-height: 1.5; color: #cbd5e1;
+      background: rgba(255,255,255,0.03); padding: 10px 12px; border-radius: 12px;
+    }
+    .tap-hint {
+      text-align: center; color: var(--muted); font-size: 13px;
+      padding: 18px; border: 1px dashed var(--border); border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .card-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .card-controls .btn { justify-content: center; padding: 12px 6px; font-size: 12px; }
+
+    /* Quiz */
+    .quiz-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px;
+    }
+    .quiz-prompt { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .quiz-word { font-size: 26px; font-weight: 900; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 14px 16px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 600;
+      cursor: pointer;
+    }
+    .opt-btn.correct { background: rgba(34, 197, 94, 0.2); border-color: var(--green); color: #4ade80; }
+    .opt-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--red); color: #f87171; }
+
+    /* Vault List */
+    .search-input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); font-size: 14px; margin-bottom: 12px;
+    }
+    .vault-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .vault-item h3 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .vault-item .tr { color: #4ade80; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .vault-item .ex { color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+    /* Sync Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 640px; background: var(--card);
+      border-top: 1px solid var(--border); border-radius: 22px 22px 0 0;
+      padding: 20px; max-height: 88vh; overflow-y: auto;
+    }
+    textarea {
+      width: 100%; min-height: 120px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 12px;
+      color: var(--text); padding: 12px; font-family: monospace; font-size: 12px;
+      margin: 10px 0;
+    }
+
+    /* Bottom Nav */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(11, 15, 25, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 8px 12px 14px;
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 20px; }
+
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; border: 1px solid var(--accent); color: var(--text);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      z-index: 60; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-badge">YDS</div>
+    <div>
+      <h1>YDS Vault</h1>
+      <span id="subtitle">62 Arsenal Weapons</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="openSync()">⚡ Sync</button>
+  </div>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<div class="container">
+  <div class="stats-bar">
+    <div class="stat-box"><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Total Words</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-hard" style="color:var(--amber)">0</div><div class="stat-lbl">Needs Review</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-mastered" style="color:var(--green)">0</div><div class="stat-lbl">Mastered</div></div>
+  </div>
+
+  <!-- TAB 1: FLASHCARDS -->
+  <section id="view-cards">
+    <div class="chips" id="cat-chips"></div>
+    <div class="flashcard" id="flashcard">
+      <div class="card-top">
+        <span class="tag" id="fc-cat">YDS Verb</span>
+        <span class="status-pill status-new" id="fc-status">New</span>
+      </div>
+      <div class="word-center">
+        <h2 class="word-title" id="fc-word">alleviate</h2>
+        <div class="ipa-row">
+          <span class="ipa" id="fc-ipa">/əˈliːvieɪt/</span>
+          <button class="audio-btn" id="fc-audio" onclick="speakCurrent()" title="Listen">🔊</button>
+        </div>
+      </div>
+      <div id="fc-hidden" class="tap-hint" onclick="revealCard()">Tap to reveal Turkish meaning & example</div>
+      <div id="fc-revealed" class="reveal-box" style="display:none">
+        <div class="tr-meaning" id="fc-tr">Hafifletmek, dindirmek</div>
+        <div class="example-sentence" id="fc-ex">Traditional antidepressants take weeks to alleviate symptoms.</div>
+      </div>
+    </div>
+    <div class="card-controls">
+      <button class="btn" onclick="prevCard()">← Prev</button>
+      <button class="btn btn-amber" onclick="markWord('hard')">🔥 Hard</button>
+      <button class="btn btn-green" onclick="markWord('mastered')">✅ Got It</button>
+      <button class="btn btn-primary" onclick="nextCard()">Next →</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: SNIPER QUIZ -->
+  <section id="view-quiz" style="display:none">
+    <div class="quiz-box">
+      <div class="quiz-prompt">SNIPER DRILL • <span id="quiz-score">Streak: 0</span></div>
+      <div class="quiz-word">
+        <span id="q-word">undermine</span>
+        <button class="audio-btn" onclick="speakText(currentQuizWord.w)">🔊</button>
+      </div>
+      <div style="font-size:13px; color:var(--accent); margin-bottom:14px;" id="q-ipa">/ˌʌndərˈmaɪn/</div>
+      <div class="options" id="q-options"></div>
+      <div id="q-feedback" style="margin-top:14px; font-size:13px; color:#cbd5e1; display:none;"></div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:14px; padding:12px;" onclick="nextQuiz()">Next Sniper Question →</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: FULL VAULT LIST -->
+  <section id="view-list" style="display:none">
+    <input type="text" class="search-input" id="search-box" placeholder="Search English or Turkish..." oninput="renderList()" />
+    <div id="vault-list"></div>
+  </section>
+</div>
+
+<!-- SYNC MODAL -->
+<div class="modal-backdrop" id="sync-modal" onclick="if(event.target===this) closeSync()">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">⚡ Sync New Vault Words</h3>
+      <button class="btn" onclick="closeSync()">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--muted); line-height:1.45;">
+      Copy the <b>Sync Block</b> from our Gemini chat and tap <b>Paste & Sync</b> below. Duplicates are skipped automatically.
+    </p>
+    <div style="display:flex; gap:8px; margin-bottom:6px;">
+      <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="pasteFromClipboard()">📋 1-Tap Paste & Sync</button>
+      <button class="btn" onclick="exportBackup()">💾 Export Backup</button>
+    </div>
+    <textarea id="sync-input" placeholder="word | /ipa/ | turkish | Category | Example sentence"></textarea>
+    <button class="btn btn-green" style="width:100%; justify-content:center; padding:12px;" onclick="manualSync()">Import Text Above</button>
+  </div>
+</div>
+
+<nav>
+  <button class="nav-btn active" id="nav-cards" onclick="switchTab('cards')"><span class="nav-icon">🃏</span>Flashcards</button>
+  <button class="nav-btn" id="nav-quiz" onclick="switchTab('quiz')"><span class="nav-icon">🎯</span>Sniper Quiz</button>
+  <button class="nav-btn" id="nav-list" onclick="switchTab('list')"><span class="nav-icon">📚</span>Full Vault</button>
+</nav>
+
+<script>
+const DEFAULT_WORDS = [
+  {w:"alleviate", ipa:"/əˈliːvieɪt/", tr:"Hafifletmek, dindirmek, azaltmak", cat:"YDS Verbs", ex:"Antidepressants take weeks to alleviate symptoms."},
+  {w:"prolonged", ipa:"/prəˈlɒŋd/", tr:"Uzun süreli, uzatılmış", cat:"Nouns & Adj", ex:"Prolonged exposure to blue light suppresses melatonin."},
+  {w:"suppress", ipa:"/səˈpres/", tr:"Baskılamak, bastırmak, engellemek", cat:"YDS Verbs", ex:"Cortisol directly suppresses white blood cell production."},
+  {w:"secretion", ipa:"/sɪˈkriːʃən/", tr:"Salgı, salgılanma", cat:"Nouns & Adj", ex:"Screen light at night blocks melatonin secretion."},
+  {w:"onset", ipa:"/ˈɒnset/", tr:"Başlangıç (uyku, hastalık vb.)", cat:"Nouns & Adj", ex:"Using phones before bed delays the onset of sleep."},
+  {w:"tide", ipa:"/taɪd/", tr:"Gelgit", cat:"Nouns & Adj", ex:"Coastal cities built seawalls to hold back rising tides."},
+  {w:"surge", ipa:"/sɜːrdʒ/", tr:"Ani yükseliş, kabarma, dalgalanma", cat:"Nouns & Adj", ex:"Extreme storm surges frequently overwhelm drainage systems."},
+  {w:"overwhelm", ipa:"/ˌəʊvərˈwelm/", tr:"Altüst etmek, kapasitesini aşmak, bunaltmak", cat:"YDS Verbs", ex:"Heavy rains overwhelmed the city's old drainage pipes."},
+  {w:"drainage", ipa:"/ˈdreɪnɪdʒ/", tr:"Drenaj, su tahliye sistemi", cat:"Nouns & Adj", ex:"Proper drainage prevents urban flooding during storms."},
+  {w:"thrive", ipa:"/θraɪv/", tr:"Gelişmek, serpilmek, çok iyi büyümek", cat:"YDS Verbs", ex:"Unique organisms thrive near deep-sea hydrothermal vents."},
+  {w:"zoning", ipa:"/ˈzəʊnɪŋ/", tr:"İmar planlaması, bölgeleme", cat:"Nouns & Adj", ex:"Urban planners consider climate data when zoning land."},
+  {w:"impair", ipa:"/ɪmˈpeər/", tr:"Bozmak, zayıflatmak, zarar vermek", cat:"YDS Verbs", ex:"Sleep deprivation impairs emotional regulation."},
+  {w:"on the contrary", ipa:"/ɒn ðə ˈkɒntrəri/", tr:"Aksine, tam tersine (yanlış bir yargıyı düzeltirken)", cat:"Connectors", ex:"It wasn't a failure; on the contrary, it was a huge success."},
+  {w:"in contrast", ipa:"/ɪn ˈkɒntrɑːst/", tr:"Buna karşılık, kıyasla (iki şeyi karşılaştırırken)", cat:"Connectors", ex:"Dogs are social; in contrast, cats are independent."},
+  {w:"deprive of", ipa:"/dɪˈpraɪv əv/", tr:"Mahrum bırakmak, yoksun bırakmak", cat:"YDS Verbs", ex:"Deep-sea vents are completely deprived of sunlight."},
+  {w:"deplete", ipa:"/dɪˈpliːt/", tr:"Tüketmek, rezervini eritmek, bitirmek", cat:"YDS Verbs", ex:"Overfishing has severely depleted ocean fish stocks."},
+  {w:"squander", ipa:"/ˈskwɒndər/", tr:"Çarçur etmek, israf etmek", cat:"YDS Verbs", ex:"Do not squander your energy on minor distractions."},
+  {w:"diminish", ipa:"/dɪˈmɪnɪʃ/", tr:"Azalmak, eksilmek, gücünü yitirmek", cat:"YDS Verbs", ex:"His influence gradually diminished over the years."},
+  {w:"generate", ipa:"/ˈdʒenəreɪt/", tr:"Üretmek, oluşturmak", cat:"YDS Verbs", ex:"Vent organisms use chemosynthesis to generate energy."},
+  {w:"fracture", ipa:"/ˈfræktʃər/", tr:"Çatlak, kırık / çatlamak", cat:"Nouns & Adj", ex:"Engineers detected a hairline fracture in the turbine blade."},
+  {w:"outage", ipa:"/ˈaʊtɪdʒ/", tr:"Kesinti (elektrik, sistem vb.)", cat:"Nouns & Adj", ex:"Early maintenance prevented a catastrophic power outage."},
+  {w:"disguise", ipa:"/dɪsˈɡaɪz/", tr:"Gizlemek, kılık değiştirmek / maske", cat:"YDS Verbs", ex:"They tried to disguise the flaw in the test report."},
+  {w:"disorder", ipa:"/dɪsˈɔːrdər/", tr:"Bozukluk, rahatsızlık, düzensizlik", cat:"Nouns & Adj", ex:"He suffered from a rare neurodegenerative disorder."},
+  {w:"treaty", ipa:"/ˈtriːti/", tr:"Uluslararası antlaşma", cat:"Nouns & Adj", ex:"The treaty established strict limits on carbon emissions."},
+  {w:"regulatory", ipa:"/ˈreɡjələtɔːri/", tr:"Düzenleyici, denetleyici", cat:"Nouns & Adj", ex:"Nations operate under a strict regulatory framework."},
+  {w:"participating", ipa:"/pɑːrˈtɪsɪpeɪtɪŋ/", tr:"Katılımcı, yer alan", cat:"Nouns & Adj", ex:"Participating countries must verify their annual data."},
+  {w:"annual", ipa:"/ˈænjuəl/", tr:"Yıllık, her yıl yapılan", cat:"Nouns & Adj", ex:"Companies undergo annual independent financial audits."},
+  {w:"audit", ipa:"/ˈɔːdɪt/", tr:"Denetim, teftiş / denetlemek", cat:"Nouns & Adj", ex:"Independent audits confirmed the accuracy of the records."},
+  {w:"advertise", ipa:"/ˈædvərtaɪz/", tr:"Reklamını yapmak, duyurmak", cat:"YDS Verbs", ex:"They advertised the new release across social platforms."},
+  {w:"vague", ipa:"/veɪɡ/", tr:"Belirsiz, muğlak, üstü kapalı", cat:"Nouns & Adj", ex:"His explanation was too vague to be useful."},
+  {w:"dignify", ipa:"/ˈdɪɡnɪfaɪ/", tr:"Değer vermek, ciddiye alıp cevap vermek", cat:"Street & Idioms", ex:"Don't even dignify that troll's comment with a reply."},
+  {w:"bargain", ipa:"/ˈbɑːrɡɪn/", tr:"Pazarlık / kelepir, uygun fiyatlı şey", cat:"Street & Idioms", ex:"Getting that wireless mouse at half price was a real bargain."},
+  {w:"courtesy", ipa:"/ˈkɜːrtəsi/", tr:"Nezaket, kibarlık", cat:"Nouns & Adj", ex:"Basic courtesy costs nothing even in competitive lobbies."},
+  {w:"harbor", ipa:"/ˈhɑːrbər/", tr:"Liman / (duygu, şüphe) barındırmak", cat:"Nouns & Adj", ex:"Roman concrete protected massive harbor structures."},
+  {w:"conceal", ipa:"/kənˈsiːl/", tr:"Gizlemek, saklamak", cat:"YDS Verbs", ex:"The firm tried to conceal the drug's adverse side effects."},
+  {w:"exaggerate", ipa:"/ɪɡˈzædʒəreɪt/", tr:"Abartmak, büyütmek", cat:"YDS Verbs", ex:"Media headlines often exaggerate minor scientific findings."},
+  {w:"facilitate", ipa:"/fəˈsɪlɪteɪt/", tr:"Kolaylaştırmak, olanak sağlamak", cat:"YDS Verbs", ex:"Good tools facilitate faster language acquisition."},
+  {w:"endorse", ipa:"/ɪnˈdɔːrs/", tr:"Desteklemek, onaylamak", cat:"YDS Verbs", ex:"The committee refused to endorse the unverified claim."},
+  {w:"accelerate", ipa:"/əkˈseləreɪt/", tr:"Hızlandırmak, ivmelendirmek", cat:"YDS Verbs", ex:"Rising ocean temperatures accelerate ice sheet melting."},
+  {w:"lease", ipa:"/liːs/", tr:"Kira sözleşmesi / kiralamak", cat:"Nouns & Adj", ex:"Always inspect the wiring before signing an apartment lease."},
+  {w:"tenant", ipa:"/ˈtenənt/", tr:"Kiracı", cat:"Nouns & Adj", ex:"The tenants split the monthly rent and utility bills."},
+  {w:"landlord", ipa:"/ˈlændlɔːrd/", tr:"Ev sahibi", cat:"Nouns & Adj", ex:"We sent the transfer receipt directly to the landlord."},
+  {w:"allocate", ipa:"/ˈæləkeɪt/", tr:"Tahsis etmek, paylaştırmak", cat:"YDS Verbs", ex:"The university allocated two million dollars to the lab."},
+  {w:"calibration", ipa:"/ˌkælɪˈbreɪʃən/", tr:"Kalibrasyon, hassas ayar", cat:"Nouns & Adj", ex:"Sensitive sensors require regular calibration."},
+  {w:"embrace", ipa:"/ɪmˈbreɪs/", tr:"Kucaklamak, sarılmak / (fikri) benimsemek", cat:"YDS Verbs", ex:"Engineers quickly embraced the new simulation workflow."},
+  {w:"breather", ipa:"/ˈbriːðər/", tr:"Kısa mola, soluklanma arası", cat:"Street & Idioms", ex:"Take a quick breather before tackling the next question."},
+  {w:"blur", ipa:"/blɜːr/", tr:"Bulanıklaştırmak / bulanıklık", cat:"YDS Verbs", ex:"Atmospheric turbulence blurs incoming starlight."},
+  {w:"distortion", ipa:"/dɪˈstɔːrʃən/", tr:"Bozulma, çarpıtma", cat:"Nouns & Adj", ex:"Space telescopes operate above atmospheric distortion."},
+  {w:"finite", ipa:"/ˈfaɪnaɪt/", tr:"Sonlu, sınırlı", cat:"Nouns & Adj", ex:"Fossil fuels are finite resources beneath the crust."},
+  {w:"infinite", ipa:"/ˈɪnfɪnət/", tr:"Sonsuz, sınırsız", cat:"Nouns & Adj", ex:"Solar energy offers a virtually infinite power source."},
+  {w:"abundant", ipa:"/əˈbʌndənt/", tr:"Bol, bereketli", cat:"Nouns & Adj", ex:"Hydrogen is the most abundant element in the universe."},
+  {w:"negligible", ipa:"/ˈneɡlɪdʒəbəl/", tr:"İhmal edilebilir, önemsiz", cat:"Nouns & Adj", ex:"The margin of error in the simulation was negligible."},
+  {w:"redundant", ipa:"/rɪˈdʌndənt/", tr:"Gereksiz, fazlalık, işten çıkarılmış", cat:"Nouns & Adj", ex:"Delete redundant filler words to read faster."},
+  {w:"indeed", ipa:"/ɪnˈdiːd/", tr:"Nitekim, gerçekten de, dahası", cat:"Connectors", ex:"Stress weakens immunity; indeed, trials prove it."},
+  {w:"conversely", ipa:"/ˈkɒnvɜːrsli/", tr:"Tersine, aksine, öte yandan", cat:"Connectors", ex:"Old AI struggled in the dark; conversely, new models excel."},
+  {w:"puncture", ipa:"/ˈpʌŋktʃər/", tr:"Delmek, patlatmak / delik", cat:"YDS Verbs", ex:"Lithium batteries can catch fire if punctured."},
+  {w:"adhere to", ipa:"/ədˈhɪər tuː/", tr:"Uymak, bağlı kalmak, riayet etmek", cat:"YDS Verbs", ex:"Manufacturers must adhere to strict safety protocols."},
+  {w:"abandon", ipa:"/əˈbændən/", tr:"Terk etmek, bırakmak, vazgeçmek", cat:"YDS Verbs", ex:"Never abandon your study streak when things get tough."},
+  {w:"refute", ipa:"/rɪˈfjuːt/", tr:"Çürütmek, yalanlamak, aksini kanıtlamak", cat:"YDS Verbs", ex:"New evidence completely refuted the earlier theory."},
+  {w:"undermine", ipa:"/ˌʌndərˈmaɪn/", tr:"Baltalamak, zayıflatmak, altını oymak", cat:"YDS Verbs", ex:"False rumors can severely undermine public confidence."},
+  {w:"demonstrate", ipa:"/ˈdemənstreɪt/", tr:"Göstermek, kanıtlamak, ortaya koymak", cat:"YDS Verbs", ex:"Clinical trials demonstrated a clear link between stress and cortisol."},
+  {w:"accumulate", ipa:"/əˈkjuːmjəleɪt/", tr:"Birikmek, biriktirmek, yığmak", cat:"YDS Verbs", ex:"Toxins can accumulate in tissues over prolonged periods."}
+];
+
+let words = JSON.parse(localStorage.getItem('yds_vault_words_v2') || 'null') || DEFAULT_WORDS;
+let progress = JSON.parse(localStorage.getItem('yds_vault_prog_v2') || '{}');
+let activeCat = 'All';
+let currentIdx = 0;
+let streak = 0;
+let currentQuizWord = null;
+let quizAnswered = false;
+
+function saveState() {
+  localStorage.setItem('yds_vault_words_v2', JSON.stringify(words));
+  localStorage.setItem('yds_vault_prog_v2', JSON.stringify(progress));
+  updateStats();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.style.display = 'none', 2600);
+}
+
+// 3-Tier Bulletproof Audio Engine (Works in Chrome, WebViews & Offline)
+async function speakText(text) {
+  const clean = text.replace(/\s*\(.*?\)\s*/g, '').trim();
+  const btn = document.getElementById('fc-audio');
+  if (btn) btn.classList.add('playing');
+  const done = () => { if (btn) btn.classList.remove('playing'); };
+
+  // Tier 1: Native Web Speech API (Chrome / Safari / Edge)
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'en-US';
+      u.rate = 0.92;
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find(v => v.lang.startsWith('en-US')) || voices.find(v => v.lang.startsWith('en'));
+      if (enVoice) u.voice = enVoice;
+      u.onend = done;
+      u.onerror = () => fallbackAudio(clean, done);
+      window.speechSynthesis.speak(u);
+      setTimeout(done, 2500);
+      return;
+    } catch (e) {}
+  }
+  fallbackAudio(clean, done);
+}
+
+async function fallbackAudio(word, done) {
+  // Tier 2: DictionaryAPI MP3 Audio
+  try {
+    const baseWord = word.split(' ')[0].toLowerCase();
+    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(baseWord)}`);
+    if (res.ok) {
+      const data = await res.json();
+      const phonetics = data[0]?.phonetics || [];
+      const audioObj = phonetics.find(p => p.audio && p.audio.length > 0);
+      if (audioObj) {
+        const audio = new Audio(audioObj.audio);
+        audio.onended = done;
+        await audio.play();
+        return;
+      }
+    }
+  } catch (e) {}
+
+  // Tier 3: TTS Audio Stream
+  try {
+    const audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(word)}`);
+    audio.onended = done;
+    await audio.play();
+  } catch (e) {
+    done();
+    showToast('Open in Chrome for native voice audio!');
+  }
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+function getFiltered() {
+  if (activeCat === 'All') return words;
+  if (activeCat === 'Hard') return words.filter(x => progress[x.w] === 'hard');
+  return words.filter(x => x.cat === activeCat);
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = words.length;
+  document.getElementById('subtitle').textContent = `${words.length} Arsenal Weapons`;
+  let hard = 0, mastered = 0;
+  words.forEach(x => {
+    if (progress[x.w] === 'hard') hard++;
+    if (progress[x.w] === 'mastered') mastered++;
+  });
+  document.getElementById('stat-hard').textContent = hard;
+  document.getElementById('stat-mastered').textContent = mastered;
+}
+
+function renderChips() {
+  const cats = ['All', 'Hard', 'YDS Verbs', 'Connectors', 'Nouns & Adj', 'Street & Idioms'];
+  const el = document.getElementById('cat-chips');
+  el.innerHTML = cats.map(c => `
+    <button class="chip ${activeCat === c ? 'active' : ''}" onclick="setCat('${c}')">
+      ${c === 'Hard' ? '🔥 Needs Review' : c}
+    </button>
+  `).join('');
+}
+
+function setCat(c) {
+  activeCat = c;
+  currentIdx = 0;
+  renderChips();
+  renderCard();
+}
+
+function renderCard() {
+  const list = getFiltered();
+  if (!list.length) {
+    document.getElementById('fc-word').textContent = 'All Clear!';
+    document.getElementById('fc-ipa').textContent = '/0 words in this filter/';
+    document.getElementById('fc-hidden').style.display = 'none';
+    document.getElementById('fc-revealed').style.display = 'none';
+    return;
+  }
+  if (currentIdx >= list.length) currentIdx = 0;
+  if (currentIdx < 0) currentIdx = list.length - 1;
+  const item = list[currentIdx];
+  document.getElementById('fc-cat').textContent = `${item.cat} • ${currentIdx + 1}/${list.length}`;
+  document.getElementById('fc-word').textContent = item.w;
+  document.getElementById('fc-ipa').textContent = item.ipa;
+  document.getElementById('fc-tr').textContent = item.tr;
+  document.getElementById('fc-ex').textContent = item.ex;
+
+  const st = progress[item.w] || 'new';
+  const pill = document.getElementById('fc-status');
+  pill.className = 'status-pill ' + (st === 'hard' ? 'status-hard' : st === 'mastered' ? 'status-mastered' : 'status-new');
+  pill.textContent = st === 'hard' ? '🔥 Review' : st === 'mastered' ? '✅ Mastered' : 'New';
+
+  document.getElementById('fc-hidden').style.display = 'block';
+  document.getElementById('fc-revealed').style.display = 'none';
+}
+
+function revealCard() {
+  document.getElementById('fc-hidden').style.display = 'none';
+  document.getElementById('fc-revealed').style.display = 'block';
+}
+
+function speakCurrent() {
+  const list = getFiltered();
+  if (list[currentIdx]) speakText(list[currentIdx].w);
+}
+
+function nextCard() { currentIdx++; renderCard(); }
+function prevCard() { currentIdx--; renderCard(); }
+
+function markWord(status) {
+  const list = getFiltered();
+  const item = list[currentIdx];
+  if (!item) return;
+  progress[item.w] = status;
+  saveState();
+  showToast(status === 'hard' ? `🔥 Marked "${item.w}" for review` : `✅ Mastered "${item.w}"`);
+  nextCard();
+}
+
+// Quiz Engine
+function nextQuiz() {
+  quizAnswered = false;
+  document.getElementById('q-feedback').style.display = 'none';
+  const pool = words.filter(x => progress[x.w] === 'hard').length >= 4
+    ? words.filter(x => progress[x.w] === 'hard')
+    : words;
+  currentQuizWord = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById('q-word').textContent = currentQuizWord.w;
+  document.getElementById('q-ipa').textContent = currentQuizWord.ipa;
+
+  const distractors = words
+    .filter(x => x.w !== currentQuizWord.w)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3);
+  const opts = [currentQuizWord, ...distractors].sort(() => Math.random() - 0.5);
+
+  document.getElementById('q-options').innerHTML = opts.map(o => `
+    <button class="opt-btn" onclick="checkQuiz(this, '${o.w.replace(/'/g, "\\'")}')">${o.tr}</button>
+  `).join('');
+}
+
+function checkQuiz(btn, chosenW) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const allBtns = document.querySelectorAll('.opt-btn');
+  if (chosenW === currentQuizWord.w) {
+    btn.classList.add('correct');
+    streak++;
+    showToast('🎯 Sniper Hit!');
+  } else {
+    btn.classList.add('wrong');
+    streak = 0;
+    progress[currentQuizWord.w] = 'hard';
+    saveState();
+    allBtns.forEach(b => {
+      if (b.textContent === currentQuizWord.tr) b.classList.add('correct');
+    });
+  }
+  document.getElementById('quiz-score').textContent = `Streak: ${streak}`;
+  const fb = document.getElementById('q-feedback');
+  fb.innerHTML = `<b>Example:</b> ${currentQuizWord.ex}`;
+  fb.style.display = 'block';
+  speakText(currentQuizWord.w);
+}
+
+// List View
+function renderList() {
+  const q = (document.getElementById('search-box').value || '').toLowerCase();
+  const filtered = words.filter(x => x.w.toLowerCase().includes(q) || x.tr.toLowerCase().includes(q));
+  document.getElementById('vault-list').innerHTML = filtered.map(x => `
+    <div class="vault-item">
+      <div>
+        <h3>${x.w} <span style="font-size:12px;color:var(--accent);font-weight:500;">${x.ipa}</span></h3>
+        <div class="tr">${x.tr}</div>
+        <div class="ex">${x.ex}</div>
+      </div>
+      <button class="audio-btn" onclick="speakText('${x.w.replace(/'/g, "\\'")}')">🔊</button>
+    </div>
+  `).join('');
+}
+
+// Navigation
+function switchTab(tab) {
+  ['cards', 'quiz', 'list'].forEach(t => {
+    document.getElementById(`view-${t}`).style.display = t === tab ? 'block' : 'none';
+    document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+  });
+  if (tab === 'quiz' && !currentQuizWord) nextQuiz();
+  if (tab === 'list') renderList();
+}
+
+// Sync Engine
+function openSync() { document.getElementById('sync-modal').classList.add('open'); }
+function closeSync() { document.getElementById('sync-modal').classList.remove('open'); }
+
+async function pasteFromClipboard() {
+  try {
+    const text = await navigator.clipboard.readText();
+    document.getElementById('sync-input').value = text;
+    manualSync();
+  } catch (e) {
+    showToast('Tap inside the box and paste manually');
+  }
+}
+
+function manualSync() {
+  const raw = document.getElementById('sync-input').value.trim();
+  if (!raw) return;
+  let added = 0;
+  raw.split('\n').forEach(line => {
+    const parts = line.split('|').map(s => s.trim());
+    if (parts.length >= 3 && parts[0]) {
+      const exists = words.some(x => x.w.toLowerCase() === parts[0].toLowerCase());
+      if (!exists) {
+        words.unshift({
+          w: parts[0],
+          ipa: parts[1] || '/-/',
+          tr: parts[2],
+          cat: parts[3] || 'YDS Verbs',
+          ex: parts[4] || ''
+        });
+        added++;
+      }
+    }
+  });
+  saveState();
+  renderChips();
+  renderCard();
+  document.getElementById('sync-input').value = '';
+  closeSync();
+  showToast(added > 0 ? `⚡ Added ${added} new words!` : 'All words already in vault!');
+}
+
+function exportBackup() {
+  const lines = words.map(x => `${x.w} | ${x.ipa} | ${x.tr} | ${x.cat} | ${x.ex}`).join('\n');
+  navigator.clipboard?.writeText(lines);
+  showToast('📋 Full vault copied to clipboard!');
+}
+
+// Dynamic PWA Manifest so Chrome installs it as a real Home Screen App
+const manifest = {
+  name: "YDS Vault Trainer",
+  short_name: "YDS Vault",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#0b0f19",
+  theme_color: "#0b0f19",
+  icons: [{
+    src: document.getElementById('app-icon').href,
+    sizes: "512x512",
+    type: "image/svg+xml"
+  }]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+const link = document.createElement('link');
+link.rel = 'manifest';
+link.href = URL.createObjectURL(blob);
+document.head.appendChild(link);
+
+updateStats();
+renderChips();
+renderCard();
+</script>
+</body>
+</html>
