@@ -3,27 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f19" />
+  <meta name="theme-color" content="#090d16" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="YDS Vault" />
-  <title>YDS Vault Trainer</title>
+  <title>YDS Vault Pro</title>
   <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%2338bdf8' stroke-width='16'/%3E%3Ctext x='50%25' y='46%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='148' fill='%2338bdf8'%3EYDS%3C/text%3E%3Ctext x='50%25' y='72%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='68' fill='%23f8fafc'%3EVAULT%3C/text%3E%3C/svg%3E" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Ctext x='50%25' y='46%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='148' fill='%2338bdf8'%3EYDS%3C/text%3E%3Ctext x='50%25' y='72%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='68' fill='%23f8fafc'%3EVAULT%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #0b0f19;
-      --card: #131b2e;
-      --card-2: #1a243d;
-      --border: #263354;
-      --text: #f1f5f9;
+      --bg: #090d16;
+      --card: #121a2d;
+      --card-2: #19243e;
+      --border: #253456;
+      --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.2);
+      --accent-glow: rgba(56, 189, 248, 0.18);
       --green: #22c55e;
       --red: #ef4444;
       --amber: #f59e0b;
+      --purple: #a855f7;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -34,129 +35,97 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 84px;
+      padding-bottom: 86px;
+      user-select: none;
     }
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(11, 15, 25, 0.92);
-      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo-badge {
       width: 36px; height: 36px; border-radius: 10px;
       background: linear-gradient(135deg, #0284c7, #38bdf8);
       display: grid; place-items: center;
-      font-weight: 900; font-size: 13px; color: #0b0f19;
-      letter-spacing: -0.5px;
+      font-weight: 900; font-size: 13px; color: #090d16;
     }
-    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .cloud-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--muted);
+      display: inline-block;
+    }
+    .cloud-dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .cloud-dot.syncing { background: var(--amber); animation: pulse 0.6s infinite alternate; }
     .brand span { font-size: 11px; color: var(--muted); display: block; }
-    .header-actions { display: flex; gap: 8px; }
+    .header-actions { display: flex; gap: 6px; }
+
     .btn {
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
       transition: transform 0.1s, background 0.15s;
     }
-    .btn:active { transform: scale(0.96); }
-    .btn-primary {
-      background: var(--accent);
-      color: #0b0f19;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-    .btn-green { background: rgba(34, 197, 94, 0.16); border-color: var(--green); color: #4ade80; }
-    .btn-red { background: rgba(239, 68, 68, 0.16); border-color: var(--red); color: #f87171; }
-    .btn-amber { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fbbf24; }
+    .btn:active { transform: scale(0.95); }
+    .btn-primary { background: var(--accent); color: #090d16; border-color: var(--accent); }
+    .btn-green { background: rgba(34, 197, 94, 0.15); border-color: var(--green); color: #4ade80; }
+    .btn-red { background: rgba(239, 68, 68, 0.15); border-color: var(--red); color: #f87171; }
+    .btn-amber { background: rgba(245, 158, 11, 0.15); border-color: var(--amber); color: #fbbf24; }
+    .btn-purple { background: rgba(168, 85, 247, 0.15); border-color: var(--purple); color: #c084fc; }
 
     .container { width: 100%; max-width: 640px; margin: 0 auto; padding: 14px 16px; flex: 1; }
 
     .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px;
     }
     .stat-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 6px; text-align: center;
     }
-    .stat-val { font-size: 18px; font-weight: 800; color: var(--accent); }
-    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .stat-val { font-size: 17px; font-weight: 900; color: var(--accent); }
+    .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: 600; }
 
     .chips {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
       scrollbar-width: none;
     }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
-      white-space: nowrap;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      cursor: pointer;
+      white-space: nowrap; padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: var(--card);
+      border: 1px solid var(--border); color: var(--muted); cursor: pointer;
     }
-    .chip.active {
-      background: var(--accent-glow);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .chip.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
 
     /* Flashcard */
     .flashcard {
-      background: linear-gradient(180deg, var(--card) 0%, #0f1626 100%);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px 20px;
-      min-height: 290px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
-      position: relative;
+      background: linear-gradient(180deg, var(--card) 0%, #0d1424 100%);
+      border: 1px solid var(--border); border-radius: 22px; padding: 22px 18px;
+      min-height: 310px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.4); position: relative;
+      touch-action: pan-y; transition: transform 0.18s ease-out;
     }
-    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-top-right { display: flex; align-items: center; gap: 6px; }
     .tag {
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      font-size: 10px; font-weight: 800; text-transform: uppercase;
       padding: 4px 10px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.14); color: var(--accent);
-      letter-spacing: 0.4px;
     }
-    .status-pill {
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    .due-badge {
+      font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+      background: rgba(168, 85, 247, 0.16); color: #c084fc;
     }
-    .status-hard { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
-    .status-mastered { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
-    .status-new { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+    .icon-del {
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171; width: 28px; height: 28px; border-radius: 8px;
+      display: grid; place-items: center; font-size: 12px; cursor: pointer;
+    }
 
-    .word-center { text-align: center; margin: 22px 0; }
+    .word-center { text-align: center; margin: 20px 0; }
     .word-title { font-size: 32px; font-weight: 900; letter-spacing: -0.5px; margin: 0 0 8px; }
     .ipa-row {
       display: inline-flex; align-items: center; gap: 10px;
@@ -165,52 +134,74 @@
     }
     .ipa { font-family: "Lucida Sans Unicode", "DejaVu Sans", sans-serif; color: var(--accent); font-size: 15px; }
     .audio-btn {
-      background: var(--accent); color: #0b0f19; border: none;
+      background: var(--accent); color: #090d16; border: none;
       width: 32px; height: 32px; border-radius: 50%;
-      display: grid; place-items: center; font-size: 15px; cursor: pointer;
-      font-weight: bold;
+      display: grid; place-items: center; font-size: 15px; cursor: pointer; font-weight: bold; flex-shrink: 0;
     }
     .audio-btn.playing { animation: pulse 0.7s infinite alternate; }
-    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.16); } }
 
     .reveal-box {
-      border-top: 1px dashed var(--border);
-      padding-top: 16px;
-      margin-top: 10px;
-      text-align: center;
+      border-top: 1px dashed var(--border); padding-top: 16px; margin-top: 8px; text-align: center;
     }
     .tr-meaning { font-size: 20px; font-weight: 800; color: #4ade80; margin-bottom: 8px; }
     .example-sentence {
       font-size: 14px; line-height: 1.5; color: #cbd5e1;
       background: rgba(255,255,255,0.03); padding: 10px 12px; border-radius: 12px;
+      user-select: text;
     }
     .tap-hint {
       text-align: center; color: var(--muted); font-size: 13px;
-      padding: 18px; border: 1px dashed var(--border); border-radius: 12px;
-      cursor: pointer;
+      padding: 18px; border: 1px dashed var(--border); border-radius: 12px; cursor: pointer;
     }
 
-    .card-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
+    /* SM-2 Rating Controls */
+    .sm2-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 12px;
     }
-    .card-controls .btn { justify-content: center; padding: 12px 6px; font-size: 12px; }
+    .sm2-btn {
+      border-radius: 12px; padding: 10px 4px; text-align: center; cursor: pointer;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .sm2-btn strong { font-size: 12px; }
+    .sm2-btn small { font-size: 10px; opacity: 0.8; }
+    .sm2-again { border-color: var(--red); background: rgba(239,68,68,0.14); color: #f87171; }
+    .sm2-hard { border-color: var(--amber); background: rgba(245,158,11,0.14); color: #fbbf24; }
+    .sm2-good { border-color: var(--green); background: rgba(34,197,94,0.14); color: #4ade80; }
+    .sm2-easy { border-color: var(--accent); background: rgba(56,189,248,0.14); color: var(--accent); }
 
-    /* Quiz */
+    .nav-row {
+      display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px;
+    }
+
+    /* Context Cloze & Quiz */
     .quiz-box {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 20px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px;
     }
-    .quiz-prompt { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    .quiz-word { font-size: 26px; font-weight: 900; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
-    .options { display: flex; flex-direction: column; gap: 10px; }
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px;
+      background: var(--bg); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .mode-pill {
+      padding: 8px; text-align: center; border-radius: 9px; font-size: 12px; font-weight: 800;
+      color: var(--muted); cursor: pointer; border: none; background: transparent;
+    }
+    .mode-pill.active { background: var(--card-2); color: var(--accent); }
+    .cloze-sentence {
+      font-size: 17px; line-height: 1.6; font-weight: 600; color: #f1f5f9;
+      background: var(--bg); padding: 14px; border-radius: 14px; border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .blank-slot {
+      display: inline-block; min-width: 90px; border-bottom: 2px solid var(--accent);
+      color: var(--accent); text-align: center; font-weight: 800; padding: 0 6px;
+    }
+    .options { display: flex; flex-direction: column; gap: 9px; }
     .opt-btn {
-      width: 100%; text-align: left; padding: 14px 16px;
+      width: 100%; text-align: left; padding: 13px 15px;
       background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 600;
-      cursor: pointer;
+      border-radius: 12px; color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
     }
     .opt-btn.correct { background: rgba(34, 197, 94, 0.2); border-color: var(--green); color: #4ade80; }
     .opt-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--red); color: #f87171; }
@@ -226,37 +217,35 @@
       border-radius: 14px; padding: 14px; margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
     }
-    .vault-item h3 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .vault-item h3 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .vault-item .tr { color: #4ade80; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-    .vault-item .ex { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .vault-item .ex { color: var(--muted); font-size: 12px; line-height: 1.4; user-select: text; }
+    .item-actions { display: flex; flex-direction: column; gap: 8px; align-items: center; flex-shrink: 0; }
 
-    /* Sync Modal */
+    /* Cloud Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
       display: none; align-items: flex-end; justify-content: center; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%; max-width: 640px; background: var(--card);
       border-top: 1px solid var(--border); border-radius: 22px 22px 0 0;
-      padding: 20px; max-height: 88vh; overflow-y: auto;
+      padding: 20px; max-height: 90vh; overflow-y: auto;
     }
-    textarea {
-      width: 100%; min-height: 120px; background: var(--bg);
-      border: 1px solid var(--border); border-radius: 12px;
-      color: var(--text); padding: 12px; font-family: monospace; font-size: 12px;
-      margin: 10px 0;
+    .field-input, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; color: var(--text); padding: 11px 12px;
+      font-family: monospace; font-size: 12px; margin: 8px 0;
     }
+    textarea { min-height: 90px; }
 
     /* Bottom Nav */
     nav {
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(11, 15, 25, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      padding: 8px 12px 14px;
-      z-index: 30;
+      background: rgba(9, 13, 22, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 8px 12px 14px; z-index: 30;
     }
     .nav-btn {
       background: none; border: none; color: var(--muted);
@@ -267,10 +256,11 @@
     .nav-icon { font-size: 20px; }
 
     .toast {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       background: #1e293b; border: 1px solid var(--accent); color: var(--text);
-      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
       z-index: 60; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -280,12 +270,13 @@
   <div class="brand">
     <div class="logo-badge">YDS</div>
     <div>
-      <h1>YDS Vault</h1>
-      <span id="subtitle">62 Arsenal Weapons</span>
+      <h1>YDS Vault <span class="cloud-dot" id="cloud-dot" title="Cloud Sync Status"></span></h1>
+      <span id="subtitle">62 Weapons • Ready</span>
     </div>
   </div>
   <div class="header-actions">
-    <button class="btn" onclick="openSync()">⚡ Sync</button>
+    <button class="btn" onclick="syncFromGoogleSheet(true)" title="Pull latest from Google Sheet">🔄 Pull</button>
+    <button class="btn btn-primary" onclick="openSync()">☁️ Cloud</button>
   </div>
 </header>
 
@@ -293,18 +284,22 @@
 
 <div class="container">
   <div class="stats-bar">
-    <div class="stat-box"><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Total Words</div></div>
-    <div class="stat-box"><div class="stat-val" id="stat-hard" style="color:var(--amber)">0</div><div class="stat-lbl">Needs Review</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-due" style="color:var(--purple)">0</div><div class="stat-lbl">Due Today</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-hard" style="color:var(--amber)">0</div><div class="stat-lbl">Learning</div></div>
     <div class="stat-box"><div class="stat-val" id="stat-mastered" style="color:var(--green)">0</div><div class="stat-lbl">Mastered</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Total Vault</div></div>
   </div>
 
-  <!-- TAB 1: FLASHCARDS -->
+  <!-- TAB 1: SM-2 FLASHCARDS -->
   <section id="view-cards">
     <div class="chips" id="cat-chips"></div>
     <div class="flashcard" id="flashcard">
       <div class="card-top">
-        <span class="tag" id="fc-cat">YDS Verb</span>
-        <span class="status-pill status-new" id="fc-status">New</span>
+        <span class="tag" id="fc-cat">YDS Verbs</span>
+        <div class="card-top-right">
+          <span class="due-badge" id="fc-interval">New Card</span>
+          <button class="icon-del" onclick="deleteCurrentCard()" title="Remove word">🗑️</button>
+        </div>
       </div>
       <div class="word-center">
         <h2 class="word-title" id="fc-word">alleviate</h2>
@@ -313,68 +308,93 @@
           <button class="audio-btn" id="fc-audio" onclick="speakCurrent()" title="Listen">🔊</button>
         </div>
       </div>
-      <div id="fc-hidden" class="tap-hint" onclick="revealCard()">Tap to reveal Turkish meaning & example</div>
+      <div id="fc-hidden" class="tap-hint" onclick="revealCard()">Tap to reveal meaning & YDS context</div>
       <div id="fc-revealed" class="reveal-box" style="display:none">
         <div class="tr-meaning" id="fc-tr">Hafifletmek, dindirmek</div>
-        <div class="example-sentence" id="fc-ex">Traditional antidepressants take weeks to alleviate symptoms.</div>
+        <div class="example-sentence" id="fc-ex">Antidepressants take weeks to alleviate symptoms.</div>
       </div>
     </div>
-    <div class="card-controls">
-      <button class="btn" onclick="prevCard()">← Prev</button>
-      <button class="btn btn-amber" onclick="markWord('hard')">🔥 Hard</button>
-      <button class="btn btn-green" onclick="markWord('mastered')">✅ Got It</button>
-      <button class="btn btn-primary" onclick="nextCard()">Next →</button>
+
+    <div class="sm2-grid">
+      <button class="sm2-btn sm2-again" onclick="rateSM2(1)"><strong>Again</strong><small>1 min</small></button>
+      <button class="sm2-btn sm2-hard" onclick="rateSM2(2)"><strong>Hard</strong><small id="lbl-hard">12 hrs</small></button>
+      <button class="sm2-btn sm2-good" onclick="rateSM2(3)"><strong>Good</strong><small id="lbl-good">1 day</small></button>
+      <button class="sm2-btn sm2-easy" onclick="rateSM2(4)"><strong>Easy</strong><small id="lbl-easy">4 days</small></button>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" style="flex:1; justify-content:center;" onclick="prevCard()">← Previous</button>
+      <button class="btn" style="flex:1; justify-content:center;" onclick="nextCard()">Skip Next →</button>
     </div>
   </section>
 
-  <!-- TAB 2: SNIPER QUIZ -->
+  <!-- TAB 2: YDS DRILLS (CLOZE & SPEED) -->
   <section id="view-quiz" style="display:none">
     <div class="quiz-box">
-      <div class="quiz-prompt">SNIPER DRILL • <span id="quiz-score">Streak: 0</span></div>
-      <div class="quiz-word">
-        <span id="q-word">undermine</span>
-        <button class="audio-btn" onclick="speakText(currentQuizWord.w)">🔊</button>
+      <div class="mode-switch">
+        <button class="mode-pill active" id="mode-cloze" onclick="setDrillMode('cloze')">🧩 YDS Sentence Cloze</button>
+        <button class="mode-pill" id="mode-sniper" onclick="setDrillMode('sniper')">⚡ Speed Meaning</button>
       </div>
-      <div style="font-size:13px; color:var(--accent); margin-bottom:14px;" id="q-ipa">/ˌʌndərˈmaɪn/</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-size:12px; color:var(--muted); font-weight:700;" id="quiz-streak">Streak: 0 🔥</span>
+        <button class="audio-btn" style="width:28px; height:28px; font-size:13px;" onclick="speakText(currentQuizWord.w)">🔊</button>
+      </div>
+
+      <div id="cloze-area">
+        <div class="cloze-sentence" id="q-cloze-text">Loading sentence...</div>
+      </div>
+      <div id="sniper-area" style="display:none">
+        <div style="font-size:28px; font-weight:900; margin-bottom:4px;" id="q-word">undermine</div>
+        <div style="font-size:13px; color:var(--accent); margin-bottom:14px;" id="q-ipa">/ˌʌndərˈmaɪn/</div>
+      </div>
+
       <div class="options" id="q-options"></div>
-      <div id="q-feedback" style="margin-top:14px; font-size:13px; color:#cbd5e1; display:none;"></div>
-      <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:14px; padding:12px;" onclick="nextQuiz()">Next Sniper Question →</button>
+      <div id="q-feedback" style="margin-top:12px; font-size:13px; color:#94a3b8; display:none;"></div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:14px; padding:12px;" onclick="nextQuiz()">Next Question →</button>
     </div>
   </section>
 
-  <!-- TAB 3: FULL VAULT LIST -->
+  <!-- TAB 3: FULL VAULT -->
   <section id="view-list" style="display:none">
-    <input type="text" class="search-input" id="search-box" placeholder="Search English or Turkish..." oninput="renderList()" />
+    <input type="text" class="search-input" id="search-box" placeholder="Search English, Turkish, or category..." oninput="renderList()" />
     <div id="vault-list"></div>
   </section>
 </div>
 
-<!-- SYNC MODAL -->
+<!-- CLOUD SYNC MODAL -->
 <div class="modal-backdrop" id="sync-modal" onclick="if(event.target===this) closeSync()">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="margin:0;">⚡ Sync New Vault Words</h3>
+      <h3 style="margin:0;">☁️ Live Cloud Database</h3>
       <button class="btn" onclick="closeSync()">✕</button>
     </div>
-    <p style="font-size:13px; color:var(--muted); line-height:1.45;">
-      Copy the <b>Sync Block</b> from our Gemini chat and tap <b>Paste & Sync</b> below. Duplicates are skipped automatically.
+    <p style="font-size:12px; color:var(--muted); line-height:1.5; margin:8px 0;">
+      Connected to your <b>YDS Vault Database</b> Google Sheet. Whenever Gemini adds new words to your Sheet, this app pulls them automatically on startup!
     </p>
-    <div style="display:flex; gap:8px; margin-bottom:6px;">
-      <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="pasteFromClipboard()">📋 1-Tap Paste & Sync</button>
-      <button class="btn" onclick="exportBackup()">💾 Export Backup</button>
+    <label style="font-size:11px; color:var(--accent); font-weight:700;">GOOGLE SHEET URL</label>
+    <input type="text" class="field-input" id="sheet-url-input" />
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="saveSheetUrl()">💾 Save & Pull Now</button>
+      <button class="btn" onclick="exportBackup()">📋 Copy All</button>
     </div>
-    <textarea id="sync-input" placeholder="word | /ipa/ | turkish | Category | Example sentence"></textarea>
-    <button class="btn btn-green" style="width:100%; justify-content:center; padding:12px;" onclick="manualSync()">Import Text Above</button>
+
+    <div style="border-top:1px solid var(--border); padding-top:12px;">
+      <label style="font-size:11px; color:var(--muted); font-weight:700;">QUICK MANUAL PASTE (OPTIONAL)</label>
+      <textarea id="sync-input" placeholder="word | /ipa/ | turkish | Category | Example sentence"></textarea>
+      <button class="btn btn-green" style="width:100%; justify-content:center; padding:11px;" onclick="manualSync()">Import Text Above</button>
+    </div>
   </div>
 </div>
 
 <nav>
-  <button class="nav-btn active" id="nav-cards" onclick="switchTab('cards')"><span class="nav-icon">🃏</span>Flashcards</button>
-  <button class="nav-btn" id="nav-quiz" onclick="switchTab('quiz')"><span class="nav-icon">🎯</span>Sniper Quiz</button>
+  <button class="nav-btn active" id="nav-cards" onclick="switchTab('cards')"><span class="nav-icon">🧠</span>SM-2 Cards</button>
+  <button class="nav-btn" id="nav-quiz" onclick="switchTab('quiz')"><span class="nav-icon">🎯</span>YDS Drills</button>
   <button class="nav-btn" id="nav-list" onclick="switchTab('list')"><span class="nav-icon">📚</span>Full Vault</button>
 </nav>
 
 <script>
+const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1IrLuj7mSkev65fvQL7AO-RNXk21Ld-7hUrerI9_aWYo/edit";
+
 const DEFAULT_WORDS = [
   {w:"alleviate", ipa:"/əˈliːvieɪt/", tr:"Hafifletmek, dindirmek, azaltmak", cat:"YDS Verbs", ex:"Antidepressants take weeks to alleviate symptoms."},
   {w:"prolonged", ipa:"/prəˈlɒŋd/", tr:"Uzun süreli, uzatılmış", cat:"Nouns & Adj", ex:"Prolonged exposure to blue light suppresses melatonin."},
@@ -440,17 +460,22 @@ const DEFAULT_WORDS = [
   {w:"accumulate", ipa:"/əˈkjuːmjəleɪt/", tr:"Birikmek, biriktirmek, yığmak", cat:"YDS Verbs", ex:"Toxins can accumulate in tissues over prolonged periods."}
 ];
 
-let words = JSON.parse(localStorage.getItem('yds_vault_words_v2') || 'null') || DEFAULT_WORDS;
-let progress = JSON.parse(localStorage.getItem('yds_vault_prog_v2') || '{}');
-let activeCat = 'All';
+let words = JSON.parse(localStorage.getItem('yds_vault_words_v3') || 'null') || DEFAULT_WORDS;
+let srs = JSON.parse(localStorage.getItem('yds_vault_srs_v3') || '{}');
+let deletedWords = JSON.parse(localStorage.getItem('yds_vault_deleted_v3') || '[]');
+let sheetUrl = localStorage.getItem('yds_vault_sheet_url_v3') || DEFAULT_SHEET_URL;
+
+let activeCat = 'Due';
 let currentIdx = 0;
 let streak = 0;
+let drillMode = 'cloze';
 let currentQuizWord = null;
 let quizAnswered = false;
 
 function saveState() {
-  localStorage.setItem('yds_vault_words_v2', JSON.stringify(words));
-  localStorage.setItem('yds_vault_prog_v2', JSON.stringify(progress));
+  localStorage.setItem('yds_vault_words_v3', JSON.stringify(words));
+  localStorage.setItem('yds_vault_srs_v3', JSON.stringify(srs));
+  localStorage.setItem('yds_vault_deleted_v3', JSON.stringify(deletedWords));
   updateStats();
 }
 
@@ -462,14 +487,74 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => t.style.display = 'none', 2600);
 }
 
-// 3-Tier Bulletproof Audio Engine (Works in Chrome, WebViews & Offline)
+// Extract Sheet ID & fetch live Google Visualization JSON (No CORS issues, works directly with "Anyone with link")
+function extractSheetId(url) {
+  const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  return m ? m[1] : null;
+}
+
+async function syncFromGoogleSheet(manualTrigger = false) {
+  const dot = document.getElementById('cloud-dot');
+  const id = extractSheetId(sheetUrl);
+  if (!id) return;
+  dot.className = 'cloud-dot syncing';
+
+  try {
+    const endpoint = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json&_=${Date.now()}`;
+    const res = await fetch(endpoint);
+    if (!res.ok) throw new Error('Network error');
+    const txt = await res.text();
+    const jsonStr = txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1);
+    const data = JSON.parse(jsonStr);
+    const rows = data.table?.rows || [];
+
+    let added = 0;
+    rows.forEach(r => {
+      const cells = r.c || [];
+      const w = (cells[0]?.v || '').toString().trim();
+      const ipa = (cells[1]?.v || '/-/').toString().trim();
+      const tr = (cells[2]?.v || '').toString().trim();
+      const cat = (cells[3]?.v || 'YDS Verbs').toString().trim();
+      const ex = (cells[4]?.v || '').toString().trim();
+
+      if (!w || w.toLowerCase() === 'word' || !tr) return;
+      if (deletedWords.includes(w.toLowerCase())) return;
+
+      const idx = words.findIndex(x => x.w.toLowerCase() === w.toLowerCase());
+      if (idx === -1) {
+        words.unshift({ w, ipa, tr, cat, ex });
+        added++;
+      } else {
+        // Keep metadata fresh if updated in Sheet
+        words[idx] = { w, ipa, tr, cat, ex };
+      }
+    });
+
+    saveState();
+    renderChips();
+    renderCard();
+    if (document.getElementById('view-list').style.display !== 'none') renderList();
+    dot.className = 'cloud-dot live';
+    if (manualTrigger) {
+      showToast(added > 0 ? `☁️ Pulled ${added} new words from Sheet!` : '☁️ Vault is 100% up to date!');
+    } else if (added > 0) {
+      showToast(`☁️ Auto-synced +${added} new words!`);
+    }
+  } catch (err) {
+    dot.className = 'cloud-dot';
+    if (manualTrigger) {
+      showToast('⚠️ Set Sheet access to "Anyone with link can view"');
+    }
+  }
+}
+
+// 3-Tier Audio Engine
 async function speakText(text) {
   const clean = text.replace(/\s*\(.*?\)\s*/g, '').trim();
   const btn = document.getElementById('fc-audio');
   if (btn) btn.classList.add('playing');
   const done = () => { if (btn) btn.classList.remove('playing'); };
 
-  // Tier 1: Native Web Speech API (Chrome / Safari / Edge)
   if ('speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
@@ -490,14 +575,12 @@ async function speakText(text) {
 }
 
 async function fallbackAudio(word, done) {
-  // Tier 2: DictionaryAPI MP3 Audio
   try {
     const baseWord = word.split(' ')[0].toLowerCase();
     const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(baseWord)}`);
     if (res.ok) {
       const data = await res.json();
-      const phonetics = data[0]?.phonetics || [];
-      const audioObj = phonetics.find(p => p.audio && p.audio.length > 0);
+      const audioObj = (data[0]?.phonetics || []).find(p => p.audio && p.audio.length > 0);
       if (audioObj) {
         const audio = new Audio(audioObj.audio);
         audio.onended = done;
@@ -506,46 +589,56 @@ async function fallbackAudio(word, done) {
       }
     }
   } catch (e) {}
-
-  // Tier 3: TTS Audio Stream
   try {
     const audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(word)}`);
     audio.onended = done;
     await audio.play();
-  } catch (e) {
-    done();
-    showToast('Open in Chrome for native voice audio!');
-  }
+  } catch (e) { done(); }
 }
 
 if ('speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 }
 
+// SM-2 Spaced Repetition Helpers
+function isDue(wordObj) {
+  const rec = srs[wordObj.w];
+  if (!rec) return true;
+  return Date.now() >= rec.nextDue;
+}
+
 function getFiltered() {
+  if (activeCat === 'Due') {
+    const dueList = words.filter(isDue);
+    return dueList.length ? dueList : words;
+  }
   if (activeCat === 'All') return words;
-  if (activeCat === 'Hard') return words.filter(x => progress[x.w] === 'hard');
+  if (activeCat === 'Learning') return words.filter(x => srs[x.w] && srs[x.w].interval < 4);
   return words.filter(x => x.cat === activeCat);
 }
 
 function updateStats() {
-  document.getElementById('stat-total').textContent = words.length;
-  document.getElementById('subtitle').textContent = `${words.length} Arsenal Weapons`;
-  let hard = 0, mastered = 0;
+  const now = Date.now();
+  let due = 0, learning = 0, mastered = 0;
   words.forEach(x => {
-    if (progress[x.w] === 'hard') hard++;
-    if (progress[x.w] === 'mastered') mastered++;
+    const r = srs[x.w];
+    if (!r || now >= r.nextDue) due++;
+    if (r && r.interval >= 4) mastered++;
+    else if (r) learning++;
   });
-  document.getElementById('stat-hard').textContent = hard;
+  document.getElementById('stat-due').textContent = due;
+  document.getElementById('stat-hard').textContent = learning;
   document.getElementById('stat-mastered').textContent = mastered;
+  document.getElementById('stat-total').textContent = words.length;
+  document.getElementById('subtitle').textContent = `${due} Due • ${words.length} Total`;
 }
 
 function renderChips() {
-  const cats = ['All', 'Hard', 'YDS Verbs', 'Connectors', 'Nouns & Adj', 'Street & Idioms'];
+  const cats = ['Due', 'All', 'Learning', 'YDS Verbs', 'Connectors', 'Nouns & Adj', 'Street & Idioms'];
   const el = document.getElementById('cat-chips');
   el.innerHTML = cats.map(c => `
     <button class="chip ${activeCat === c ? 'active' : ''}" onclick="setCat('${c}')">
-      ${c === 'Hard' ? '🔥 Needs Review' : c}
+      ${c === 'Due' ? '🎯 Due Queue' : c}
     </button>
   `).join('');
 }
@@ -559,26 +652,27 @@ function setCat(c) {
 
 function renderCard() {
   const list = getFiltered();
-  if (!list.length) {
-    document.getElementById('fc-word').textContent = 'All Clear!';
-    document.getElementById('fc-ipa').textContent = '/0 words in this filter/';
-    document.getElementById('fc-hidden').style.display = 'none';
-    document.getElementById('fc-revealed').style.display = 'none';
-    return;
-  }
+  if (!list.length) return;
   if (currentIdx >= list.length) currentIdx = 0;
   if (currentIdx < 0) currentIdx = list.length - 1;
   const item = list[currentIdx];
+  const rec = srs[item.w];
+
   document.getElementById('fc-cat').textContent = `${item.cat} • ${currentIdx + 1}/${list.length}`;
   document.getElementById('fc-word').textContent = item.w;
   document.getElementById('fc-ipa').textContent = item.ipa;
   document.getElementById('fc-tr').textContent = item.tr;
   document.getElementById('fc-ex').textContent = item.ex;
 
-  const st = progress[item.w] || 'new';
-  const pill = document.getElementById('fc-status');
-  pill.className = 'status-pill ' + (st === 'hard' ? 'status-hard' : st === 'mastered' ? 'status-mastered' : 'status-new');
-  pill.textContent = st === 'hard' ? '🔥 Review' : st === 'mastered' ? '✅ Mastered' : 'New';
+  const badge = document.getElementById('fc-interval');
+  if (!rec) badge.textContent = 'New';
+  else if (rec.interval < 1) badge.textContent = 'Review Soon';
+  else badge.textContent = `Interval: ${rec.interval}d`;
+
+  const baseInt = rec ? Math.max(1, rec.interval) : 1;
+  document.getElementById('lbl-hard').textContent = rec ? `${Math.max(1, Math.round(baseInt * 1.2))}d` : '12 hrs';
+  document.getElementById('lbl-good').textContent = rec ? `${Math.round(baseInt * 2.2)}d` : '1 day';
+  document.getElementById('lbl-easy').textContent = rec ? `${Math.round(baseInt * 3.5)}d` : '4 days';
 
   document.getElementById('fc-hidden').style.display = 'block';
   document.getElementById('fc-revealed').style.display = 'none';
@@ -597,36 +691,113 @@ function speakCurrent() {
 function nextCard() { currentIdx++; renderCard(); }
 function prevCard() { currentIdx--; renderCard(); }
 
-function markWord(status) {
+function rateSM2(grade) {
   const list = getFiltered();
   const item = list[currentIdx];
   if (!item) return;
-  progress[item.w] = status;
+  const prev = srs[item.w] || { interval: 0, reps: 0 };
+  let interval = 1;
+  let nextDue = Date.now();
+
+  if (grade === 1) {
+    interval = 0;
+    nextDue += 60 * 1000; // 1 min
+  } else if (grade === 2) {
+    interval = prev.interval ? Math.max(1, Math.round(prev.interval * 1.2)) : 0.5;
+    nextDue += interval * 86400 * 1000;
+  } else if (grade === 3) {
+    interval = prev.interval ? Math.round(prev.interval * 2.2) : 1;
+    nextDue += interval * 86400 * 1000;
+  } else {
+    interval = prev.interval ? Math.round(prev.interval * 3.5) : 4;
+    nextDue += interval * 86400 * 1000;
+  }
+
+  srs[item.w] = { interval, reps: prev.reps + 1, nextDue };
   saveState();
-  showToast(status === 'hard' ? `🔥 Marked "${item.w}" for review` : `✅ Mastered "${item.w}"`);
-  nextCard();
+  renderCard();
 }
 
-// Quiz Engine
+// Swipe Support on Flashcard
+let touchStartX = 0;
+const fcEl = document.getElementById('flashcard');
+fcEl.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
+fcEl.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(dx) > 65) {
+    if (dx > 0) rateSM2(3); // Swipe Right = Good
+    else rateSM2(1);        // Swipe Left = Again
+  }
+}, {passive:true});
+
+function deleteWordByName(wordStr) {
+  if (!confirm(`Remove "${wordStr}" from your Vault?`)) return;
+  words = words.filter(x => x.w !== wordStr);
+  delete srs[wordStr];
+  if (!deletedWords.includes(wordStr.toLowerCase())) deletedWords.push(wordStr.toLowerCase());
+  saveState();
+  renderChips();
+  renderCard();
+  renderList();
+  showToast(`🗑️ Removed "${wordStr}"`);
+}
+
+function deleteCurrentCard() {
+  const list = getFiltered();
+  if (list[currentIdx]) deleteWordByName(list[currentIdx].w);
+}
+
+// YDS Context Cloze & Speed Drill Engine
+function setDrillMode(m) {
+  drillMode = m;
+  document.getElementById('mode-cloze').classList.toggle('active', m === 'cloze');
+  document.getElementById('mode-sniper').classList.toggle('active', m === 'sniper');
+  document.getElementById('cloze-area').style.display = m === 'cloze' ? 'block' : 'none';
+  document.getElementById('sniper-area').style.display = m === 'sniper' ? 'block' : 'none';
+  nextQuiz();
+}
+
+function maskWordInSentence(sentence, targetWord) {
+  const root = targetWord.split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(`\\b${root}[a-z]*\\b`, 'i');
+  if (regex.test(sentence)) {
+    return sentence.replace(regex, '<span class="blank-slot">_____</span>');
+  }
+  return `${sentence} <span class="blank-slot">[?]</span>`;
+}
+
 function nextQuiz() {
   quizAnswered = false;
   document.getElementById('q-feedback').style.display = 'none';
-  const pool = words.filter(x => progress[x.w] === 'hard').length >= 4
-    ? words.filter(x => progress[x.w] === 'hard')
+  if (words.length < 4) return;
+
+  const candidates = drillMode === 'cloze'
+    ? words.filter(x => x.ex && x.ex.length > 12)
     : words;
-  currentQuizWord = pool[Math.floor(Math.random() * pool.length)];
-  document.getElementById('q-word').textContent = currentQuizWord.w;
-  document.getElementById('q-ipa').textContent = currentQuizWord.ipa;
+  currentQuizWord = candidates[Math.floor(Math.random() * candidates.length)];
 
   const distractors = words
-    .filter(x => x.w !== currentQuizWord.w)
+    .filter(x => x.w !== currentQuizWord.w && x.cat === currentQuizWord.cat)
     .sort(() => Math.random() - 0.5)
     .slice(0, 3);
+  while (distractors.length < 3) {
+    const extra = words[Math.floor(Math.random() * words.length)];
+    if (extra.w !== currentQuizWord.w && !distractors.includes(extra)) distractors.push(extra);
+  }
   const opts = [currentQuizWord, ...distractors].sort(() => Math.random() - 0.5);
 
-  document.getElementById('q-options').innerHTML = opts.map(o => `
-    <button class="opt-btn" onclick="checkQuiz(this, '${o.w.replace(/'/g, "\\'")}')">${o.tr}</button>
-  `).join('');
+  if (drillMode === 'cloze') {
+    document.getElementById('q-cloze-text').innerHTML = maskWordInSentence(currentQuizWord.ex, currentQuizWord.w);
+    document.getElementById('q-options').innerHTML = opts.map(o => `
+      <button class="opt-btn" onclick="checkQuiz(this, '${o.w.replace(/'/g, "\\'")}')">${o.w}</button>
+    `).join('');
+  } else {
+    document.getElementById('q-word').textContent = currentQuizWord.w;
+    document.getElementById('q-ipa').textContent = currentQuizWord.ipa;
+    document.getElementById('q-options').innerHTML = opts.map(o => `
+      <button class="opt-btn" onclick="checkQuiz(this, '${o.w.replace(/'/g, "\\'")}')">${o.tr}</button>
+    `).join('');
+  }
 }
 
 function checkQuiz(btn, chosenW) {
@@ -640,15 +811,16 @@ function checkQuiz(btn, chosenW) {
   } else {
     btn.classList.add('wrong');
     streak = 0;
-    progress[currentQuizWord.w] = 'hard';
+    srs[currentQuizWord.w] = { interval: 0, reps: 0, nextDue: Date.now() };
     saveState();
     allBtns.forEach(b => {
-      if (b.textContent === currentQuizWord.tr) b.classList.add('correct');
+      const targetLabel = drillMode === 'cloze' ? currentQuizWord.w : currentQuizWord.tr;
+      if (b.textContent === targetLabel) b.classList.add('correct');
     });
   }
-  document.getElementById('quiz-score').textContent = `Streak: ${streak}`;
+  document.getElementById('quiz-streak').textContent = `Streak: ${streak} 🔥`;
   const fb = document.getElementById('q-feedback');
-  fb.innerHTML = `<b>Example:</b> ${currentQuizWord.ex}`;
+  fb.innerHTML = `<b style="color:#4ade80">${currentQuizWord.w}</b> (${currentQuizWord.ipa}) = ${currentQuizWord.tr}`;
   fb.style.display = 'block';
   speakText(currentQuizWord.w);
 }
@@ -656,7 +828,9 @@ function checkQuiz(btn, chosenW) {
 // List View
 function renderList() {
   const q = (document.getElementById('search-box').value || '').toLowerCase();
-  const filtered = words.filter(x => x.w.toLowerCase().includes(q) || x.tr.toLowerCase().includes(q));
+  const filtered = words.filter(x =>
+    x.w.toLowerCase().includes(q) || x.tr.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q)
+  );
   document.getElementById('vault-list').innerHTML = filtered.map(x => `
     <div class="vault-item">
       <div>
@@ -664,12 +838,14 @@ function renderList() {
         <div class="tr">${x.tr}</div>
         <div class="ex">${x.ex}</div>
       </div>
-      <button class="audio-btn" onclick="speakText('${x.w.replace(/'/g, "\\'")}')">🔊</button>
+      <div class="item-actions">
+        <button class="audio-btn" onclick="speakText('${x.w.replace(/'/g, "\\'")}')">🔊</button>
+        <button class="icon-del" onclick="deleteWordByName('${x.w.replace(/'/g, "\\'")}')" title="Remove">🗑️</button>
+      </div>
     </div>
   `).join('');
 }
 
-// Navigation
 function switchTab(tab) {
   ['cards', 'quiz', 'list'].forEach(t => {
     document.getElementById(`view-${t}`).style.display = t === tab ? 'block' : 'none';
@@ -679,18 +855,21 @@ function switchTab(tab) {
   if (tab === 'list') renderList();
 }
 
-// Sync Engine
-function openSync() { document.getElementById('sync-modal').classList.add('open'); }
+// Cloud Modal
+function openSync() {
+  document.getElementById('sheet-url-input').value = sheetUrl;
+  document.getElementById('sync-modal').classList.add('open');
+}
 function closeSync() { document.getElementById('sync-modal').classList.remove('open'); }
 
-async function pasteFromClipboard() {
-  try {
-    const text = await navigator.clipboard.readText();
-    document.getElementById('sync-input').value = text;
-    manualSync();
-  } catch (e) {
-    showToast('Tap inside the box and paste manually');
+function saveSheetUrl() {
+  const val = document.getElementById('sheet-url-input').value.trim();
+  if (val) {
+    sheetUrl = val;
+    localStorage.setItem('yds_vault_sheet_url_v3', sheetUrl);
   }
+  closeSync();
+  syncFromGoogleSheet(true);
 }
 
 function manualSync() {
@@ -702,13 +881,7 @@ function manualSync() {
     if (parts.length >= 3 && parts[0]) {
       const exists = words.some(x => x.w.toLowerCase() === parts[0].toLowerCase());
       if (!exists) {
-        words.unshift({
-          w: parts[0],
-          ipa: parts[1] || '/-/',
-          tr: parts[2],
-          cat: parts[3] || 'YDS Verbs',
-          ex: parts[4] || ''
-        });
+        words.unshift({ w: parts[0], ipa: parts[1] || '/-/', tr: parts[2], cat: parts[3] || 'YDS Verbs', ex: parts[4] || '' });
         added++;
       }
     }
@@ -716,9 +889,10 @@ function manualSync() {
   saveState();
   renderChips();
   renderCard();
+  renderList();
   document.getElementById('sync-input').value = '';
   closeSync();
-  showToast(added > 0 ? `⚡ Added ${added} new words!` : 'All words already in vault!');
+  showToast(added > 0 ? `⚡ Added ${added} new words!` : 'Already in vault!');
 }
 
 function exportBackup() {
@@ -727,19 +901,14 @@ function exportBackup() {
   showToast('📋 Full vault copied to clipboard!');
 }
 
-// Dynamic PWA Manifest so Chrome installs it as a real Home Screen App
 const manifest = {
-  name: "YDS Vault Trainer",
+  name: "YDS Vault Pro",
   short_name: "YDS Vault",
   start_url: ".",
   display: "standalone",
-  background_color: "#0b0f19",
-  theme_color: "#0b0f19",
-  icons: [{
-    src: document.getElementById('app-icon').href,
-    sizes: "512x512",
-    type: "image/svg+xml"
-  }]
+  background_color: "#090d16",
+  theme_color: "#090d16",
+  icons: [{ src: document.getElementById('app-icon').href, sizes: "512x512", type: "image/svg+xml" }]
 };
 const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
 const link = document.createElement('link');
@@ -750,6 +919,8 @@ document.head.appendChild(link);
 updateStats();
 renderChips();
 renderCard();
+// Auto-pull new words from Google Sheet silently on every app launch
+syncFromGoogleSheet(false);
 </script>
 </body>
 </html>
