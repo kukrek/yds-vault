@@ -146,13 +146,24 @@
     }
     .tr-meaning { font-size: 20px; font-weight: 800; color: #4ade80; margin-bottom: 8px; }
     .example-sentence {
-      font-size: 14px; line-height: 1.5; color: #cbd5e1;
+      font-size: 14px; line-height: 1.6; color: #cbd5e1;
       background: rgba(255,255,255,0.03); padding: 10px 12px; border-radius: 12px;
       user-select: text;
     }
     .tap-hint {
       text-align: center; color: var(--muted); font-size: 13px;
       padding: 18px; border: 1px dashed var(--border); border-radius: 12px; cursor: pointer;
+    }
+
+    /* Tappable sentence words */
+    .tap-w {
+      cursor: pointer; border-radius: 5px; padding: 1px 2px;
+      transition: background 0.12s, color 0.12s;
+      border-bottom: 1px dotted rgba(148, 163, 184, 0.35);
+    }
+    .tap-w:hover, .tap-w:active {
+      background: rgba(56, 189, 248, 0.22);
+      color: var(--accent);
     }
 
     /* SM-2 Rating Controls */
@@ -189,9 +200,12 @@
     }
     .mode-pill.active { background: var(--card-2); color: var(--accent); }
     .cloze-sentence {
-      font-size: 17px; line-height: 1.6; font-weight: 600; color: #f1f5f9;
+      font-size: 17px; line-height: 1.65; font-weight: 600; color: #f1f5f9;
       background: var(--bg); padding: 14px; border-radius: 14px; border: 1px solid var(--border);
-      margin-bottom: 14px;
+      margin-bottom: 6px;
+    }
+    .cloze-tip {
+      font-size: 11px; color: var(--muted); margin-bottom: 14px; display: flex; align-items: center; gap: 4px;
     }
     .blank-slot {
       display: inline-block; min-width: 90px; border-bottom: 2px solid var(--accent);
@@ -219,10 +233,10 @@
     }
     .vault-item h3 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .vault-item .tr { color: #4ade80; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-    .vault-item .ex { color: var(--muted); font-size: 12px; line-height: 1.4; user-select: text; }
+    .vault-item .ex { color: var(--muted); font-size: 12px; line-height: 1.5; user-select: text; }
     .item-actions { display: flex; flex-direction: column; gap: 8px; align-items: center; flex-shrink: 0; }
 
-    /* Cloud Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.78);
       display: none; align-items: flex-end; justify-content: center; z-index: 50;
@@ -239,6 +253,14 @@
       font-family: monospace; font-size: 12px; margin: 8px 0;
     }
     textarea { min-height: 90px; }
+
+    /* Tap-to-Define Popup */
+    .dict-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin: 12px 0;
+    }
+    .dict-tr { font-size: 19px; font-weight: 800; color: #4ade80; margin: 6px 0; }
+    .dict-en { font-size: 13px; color: #cbd5e1; line-height: 1.5; }
 
     /* Bottom Nav */
     nav {
@@ -271,7 +293,7 @@
     <div class="logo-badge">YDS</div>
     <div>
       <h1>YDS Vault <span class="cloud-dot" id="cloud-dot" title="Cloud Sync Status"></span></h1>
-      <span id="subtitle">62 Weapons • Ready</span>
+      <span id="subtitle">63 Weapons • Ready</span>
     </div>
   </div>
   <div class="header-actions">
@@ -342,6 +364,7 @@
 
       <div id="cloze-area">
         <div class="cloze-sentence" id="q-cloze-text">Loading sentence...</div>
+        <div class="cloze-tip">💡 Tap any word in the sentence to look it up or add it to your Vault</div>
       </div>
       <div id="sniper-area" style="display:none">
         <div style="font-size:28px; font-weight:900; margin-bottom:4px;" id="q-word">undermine</div>
@@ -359,6 +382,29 @@
     <input type="text" class="search-input" id="search-box" placeholder="Search English, Turkish, or category..." oninput="renderList()" />
     <div id="vault-list"></div>
   </section>
+</div>
+
+<!-- TAP-TO-DEFINE MODAL -->
+<div class="modal-backdrop" id="dict-modal" onclick="if(event.target===this) closeDict()">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <h2 style="margin:0; font-size:24px; color:var(--accent);" id="dict-word">word</h2>
+        <span style="font-size:14px; color:var(--muted);" id="dict-ipa"></span>
+        <button class="audio-btn" style="width:30px; height:30px; font-size:14px;" onclick="speakText(activeLookup.w)">🔊</button>
+      </div>
+      <button class="btn" onclick="closeDict()">✕</button>
+    </div>
+    <div class="dict-card">
+      <div style="font-size:11px; color:var(--muted); font-weight:700;">TURKISH TRANSLATION</div>
+      <div class="dict-tr" id="dict-tr">Looking up...</div>
+      <div style="font-size:11px; color:var(--muted); font-weight:700; margin-top:10px;">DEFINITION</div>
+      <div class="dict-en" id="dict-en">Fetching definition...</div>
+    </div>
+    <button class="btn btn-green" id="dict-add-btn" style="width:100%; justify-content:center; padding:13px; font-size:14px;" onclick="addLookedUpWordToVault()">
+      ➕ Add to My Vault
+    </button>
+  </div>
 </div>
 
 <!-- CLOUD SYNC MODAL -->
@@ -396,6 +442,7 @@
 const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1IrLuj7mSkev65fvQL7AO-RNXk21Ld-7hUrerI9_aWYo/edit";
 
 const DEFAULT_WORDS = [
+  {w:"exacerbate", ipa:"/ɪɡˈzæsərbeɪt/", tr:"Kötüleştirmek, şiddetlendirmek, alevlendirmek", cat:"YDS Verbs", ex:"Lack of sleep can severely exacerbate chronic stress symptoms."},
   {w:"alleviate", ipa:"/əˈliːvieɪt/", tr:"Hafifletmek, dindirmek, azaltmak", cat:"YDS Verbs", ex:"Antidepressants take weeks to alleviate symptoms."},
   {w:"prolonged", ipa:"/prəˈlɒŋd/", tr:"Uzun süreli, uzatılmış", cat:"Nouns & Adj", ex:"Prolonged exposure to blue light suppresses melatonin."},
   {w:"suppress", ipa:"/səˈpres/", tr:"Baskılamak, bastırmak, engellemek", cat:"YDS Verbs", ex:"Cortisol directly suppresses white blood cell production."},
@@ -460,10 +507,10 @@ const DEFAULT_WORDS = [
   {w:"accumulate", ipa:"/əˈkjuːmjəleɪt/", tr:"Birikmek, biriktirmek, yığmak", cat:"YDS Verbs", ex:"Toxins can accumulate in tissues over prolonged periods."}
 ];
 
-let words = JSON.parse(localStorage.getItem('yds_vault_words_v3') || 'null') || DEFAULT_WORDS;
-let srs = JSON.parse(localStorage.getItem('yds_vault_srs_v3') || '{}');
-let deletedWords = JSON.parse(localStorage.getItem('yds_vault_deleted_v3') || '[]');
-let sheetUrl = localStorage.getItem('yds_vault_sheet_url_v3') || DEFAULT_SHEET_URL;
+let words = JSON.parse(localStorage.getItem('yds_vault_words_v4') || 'null') || DEFAULT_WORDS;
+let srs = JSON.parse(localStorage.getItem('yds_vault_srs_v4') || '{}');
+let deletedWords = JSON.parse(localStorage.getItem('yds_vault_deleted_v4') || '[]');
+let sheetUrl = localStorage.getItem('yds_vault_sheet_url_v4') || DEFAULT_SHEET_URL;
 
 let activeCat = 'Due';
 let currentIdx = 0;
@@ -471,11 +518,12 @@ let streak = 0;
 let drillMode = 'cloze';
 let currentQuizWord = null;
 let quizAnswered = false;
+let activeLookup = { w: '', ipa: '/-/', tr: '', en: '', sentence: '' };
 
 function saveState() {
-  localStorage.setItem('yds_vault_words_v3', JSON.stringify(words));
-  localStorage.setItem('yds_vault_srs_v3', JSON.stringify(srs));
-  localStorage.setItem('yds_vault_deleted_v3', JSON.stringify(deletedWords));
+  localStorage.setItem('yds_vault_words_v4', JSON.stringify(words));
+  localStorage.setItem('yds_vault_srs_v4', JSON.stringify(srs));
+  localStorage.setItem('yds_vault_deleted_v4', JSON.stringify(deletedWords));
   updateStats();
 }
 
@@ -487,7 +535,110 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => t.style.display = 'none', 2600);
 }
 
-// Extract Sheet ID & fetch live Google Visualization JSON (No CORS issues, works directly with "Anyone with link")
+// ==========================================
+// BUG FIX #1: RACE-FREE AUDIO ENGINE
+// ==========================================
+let speechSeq = 0;
+let currentAudioObj = null;
+
+function stopAllAudio() {
+  speechSeq++;
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  if (currentAudioObj) {
+    try {
+      currentAudioObj.pause();
+      currentAudioObj.src = "";
+    } catch (e) {}
+    currentAudioObj = null;
+  }
+  const btn = document.getElementById('fc-audio');
+  if (btn) btn.classList.remove('playing');
+}
+
+async function speakText(text) {
+  stopAllAudio();
+  const mySeq = speechSeq;
+  const clean = text.replace(/\s*\(.*?\)\s*/g, '').trim();
+  if (!clean) return;
+
+  const btn = document.getElementById('fc-audio');
+  if (btn) btn.classList.add('playing');
+  const done = () => {
+    if (mySeq === speechSeq && btn) btn.classList.remove('playing');
+  };
+
+  // Tier 1: DictionaryAPI real human MP3 pronunciation (100% immune to Android TTS queue race bugs)
+  try {
+    const baseWord = clean.split(' ')[0].toLowerCase().replace(/[^a-z-]/g, '');
+    if (baseWord && !clean.includes(' ')) {
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(baseWord)}`);
+      if (mySeq !== speechSeq) return;
+      if (res.ok) {
+        const data = await res.json();
+        const phonetics = data[0]?.phonetics || [];
+        const usAudio = phonetics.find(p => p.audio && p.audio.includes('-us')) || phonetics.find(p => p.audio && p.audio.length > 0);
+        if (usAudio) {
+          const audio = new Audio(usAudio.audio);
+          currentAudioObj = audio;
+          audio.onended = done;
+          audio.onerror = () => { if (mySeq === speechSeq) playWebSpeech(clean, mySeq, done); };
+          await audio.play();
+          return;
+        }
+      }
+    }
+  } catch (e) {}
+
+  if (mySeq !== speechSeq) return;
+  playWebSpeech(clean, mySeq, done);
+}
+
+function playWebSpeech(clean, mySeq, done) {
+  if (!('speechSynthesis' in window)) {
+    playGoogleTTS(clean, mySeq, done);
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    // 60ms settle delay prevents Android Chrome from speaking the previous cancelled utterance
+    setTimeout(() => {
+      if (mySeq !== speechSeq) return;
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'en-US';
+      u.rate = 0.92;
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en'));
+      if (enVoice) u.voice = enVoice;
+      u.onend = done;
+      u.onerror = () => { if (mySeq === speechSeq) playGoogleTTS(clean, mySeq, done); };
+      window.speechSynthesis.speak(u);
+      setTimeout(done, 2600);
+    }, 60);
+  } catch (e) {
+    playGoogleTTS(clean, mySeq, done);
+  }
+}
+
+async function playGoogleTTS(word, mySeq, done) {
+  if (mySeq !== speechSeq) return;
+  try {
+    const audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(word)}`);
+    currentAudioObj = audio;
+    audio.onended = done;
+    audio.onerror = done;
+    await audio.play();
+  } catch (e) { done(); }
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+// ==========================================
+// GOOGLE SHEET CLOUD SYNC
+// ==========================================
 function extractSheetId(url) {
   const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
   return m ? m[1] : null;
@@ -525,7 +676,6 @@ async function syncFromGoogleSheet(manualTrigger = false) {
         words.unshift({ w, ipa, tr, cat, ex });
         added++;
       } else {
-        // Keep metadata fresh if updated in Sheet
         words[idx] = { w, ipa, tr, cat, ex };
       }
     });
@@ -543,64 +693,14 @@ async function syncFromGoogleSheet(manualTrigger = false) {
   } catch (err) {
     dot.className = 'cloud-dot';
     if (manualTrigger) {
-      showToast('⚠️ Set Sheet access to "Anyone with link can view"');
+      showToast('⚠️ Check Sheet sharing ("Anyone with link")');
     }
   }
 }
 
-// 3-Tier Audio Engine
-async function speakText(text) {
-  const clean = text.replace(/\s*\(.*?\)\s*/g, '').trim();
-  const btn = document.getElementById('fc-audio');
-  if (btn) btn.classList.add('playing');
-  const done = () => { if (btn) btn.classList.remove('playing'); };
-
-  if ('speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(clean);
-      u.lang = 'en-US';
-      u.rate = 0.92;
-      const voices = window.speechSynthesis.getVoices();
-      const enVoice = voices.find(v => v.lang.startsWith('en-US')) || voices.find(v => v.lang.startsWith('en'));
-      if (enVoice) u.voice = enVoice;
-      u.onend = done;
-      u.onerror = () => fallbackAudio(clean, done);
-      window.speechSynthesis.speak(u);
-      setTimeout(done, 2500);
-      return;
-    } catch (e) {}
-  }
-  fallbackAudio(clean, done);
-}
-
-async function fallbackAudio(word, done) {
-  try {
-    const baseWord = word.split(' ')[0].toLowerCase();
-    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(baseWord)}`);
-    if (res.ok) {
-      const data = await res.json();
-      const audioObj = (data[0]?.phonetics || []).find(p => p.audio && p.audio.length > 0);
-      if (audioObj) {
-        const audio = new Audio(audioObj.audio);
-        audio.onended = done;
-        await audio.play();
-        return;
-      }
-    }
-  } catch (e) {}
-  try {
-    const audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(word)}`);
-    audio.onended = done;
-    await audio.play();
-  } catch (e) { done(); }
-}
-
-if ('speechSynthesis' in window) {
-  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-}
-
-// SM-2 Spaced Repetition Helpers
+// ==========================================
+// SM-2 SPACED REPETITION & NAVIGATION
+// ==========================================
 function isDue(wordObj) {
   const rec = srs[wordObj.w];
   if (!rec) return true;
@@ -644,10 +744,20 @@ function renderChips() {
 }
 
 function setCat(c) {
+  stopAllAudio();
   activeCat = c;
   currentIdx = 0;
   renderChips();
   renderCard();
+}
+
+// Make every word in an example sentence tappable for instant lookup
+function makeSentenceInteractive(sentence, fullContext) {
+  const safeCtx = (fullContext || sentence).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  return sentence.replace(/([A-Za-z]+(?:-[A-Za-z]+)*)/g, (match) => {
+    if (match.length < 3) return match;
+    return `<span class="tap-w" onclick="event.stopPropagation(); lookupWord('${match}', '${safeCtx}')">${match}</span>`;
+  });
 }
 
 function renderCard() {
@@ -662,7 +772,7 @@ function renderCard() {
   document.getElementById('fc-word').textContent = item.w;
   document.getElementById('fc-ipa').textContent = item.ipa;
   document.getElementById('fc-tr').textContent = item.tr;
-  document.getElementById('fc-ex').textContent = item.ex;
+  document.getElementById('fc-ex').innerHTML = makeSentenceInteractive(item.ex, item.ex);
 
   const badge = document.getElementById('fc-interval');
   if (!rec) badge.textContent = 'New';
@@ -688,10 +798,20 @@ function speakCurrent() {
   if (list[currentIdx]) speakText(list[currentIdx].w);
 }
 
-function nextCard() { currentIdx++; renderCard(); }
-function prevCard() { currentIdx--; renderCard(); }
+function nextCard() {
+  stopAllAudio();
+  currentIdx++;
+  renderCard();
+}
+
+function prevCard() {
+  stopAllAudio();
+  currentIdx--;
+  renderCard();
+}
 
 function rateSM2(grade) {
+  stopAllAudio();
   const list = getFiltered();
   const item = list[currentIdx];
   if (!item) return;
@@ -701,7 +821,7 @@ function rateSM2(grade) {
 
   if (grade === 1) {
     interval = 0;
-    nextDue += 60 * 1000; // 1 min
+    nextDue += 60 * 1000;
   } else if (grade === 2) {
     interval = prev.interval ? Math.max(1, Math.round(prev.interval * 1.2)) : 0.5;
     nextDue += interval * 86400 * 1000;
@@ -715,23 +835,32 @@ function rateSM2(grade) {
 
   srs[item.w] = { interval, reps: prev.reps + 1, nextDue };
   saveState();
+
+  // BUG FIX #2: In Due Queue, rated cards leave the queue so index 0 already holds the next card.
+  // In All / Category tabs, advance currentIdx forward so you move through the deck cleanly.
+  if (activeCat !== 'Due') {
+    currentIdx++;
+  }
   renderCard();
 }
 
-// Swipe Support on Flashcard
+// BUG FIX #2: Intuitive Swipe Gestures
+// Swipe Right (finger moves left -> right) = Go Back to Previous Card
+// Swipe Left (finger moves right -> left) = Advance to Next Card
 let touchStartX = 0;
 const fcEl = document.getElementById('flashcard');
 fcEl.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
 fcEl.addEventListener('touchend', e => {
   const dx = e.changedTouches[0].screenX - touchStartX;
   if (Math.abs(dx) > 65) {
-    if (dx > 0) rateSM2(3); // Swipe Right = Good
-    else rateSM2(1);        // Swipe Left = Again
+    if (dx > 0) prevCard();
+    else nextCard();
   }
 }, {passive:true});
 
 function deleteWordByName(wordStr) {
   if (!confirm(`Remove "${wordStr}" from your Vault?`)) return;
+  stopAllAudio();
   words = words.filter(x => x.w !== wordStr);
   delete srs[wordStr];
   if (!deletedWords.includes(wordStr.toLowerCase())) deletedWords.push(wordStr.toLowerCase());
@@ -747,7 +876,103 @@ function deleteCurrentCard() {
   if (list[currentIdx]) deleteWordByName(list[currentIdx].w);
 }
 
-// YDS Context Cloze & Speed Drill Engine
+// ==========================================
+// BUG FIX #3: TAP-TO-DEFINE & ONE-TAP ADD TO VAULT
+// ==========================================
+async function lookupWord(rawWord, contextSentence = '') {
+  const cleanW = rawWord.toLowerCase().replace(/[^a-z-]/g, '');
+  if (!cleanW) return;
+
+  activeLookup = { w: cleanW, ipa: '/-/', tr: 'Translating...', en: 'Loading definition...', sentence: contextSentence };
+  document.getElementById('dict-word').textContent = cleanW;
+  document.getElementById('dict-ipa').textContent = '';
+  document.getElementById('dict-tr').textContent = 'Translating...';
+  document.getElementById('dict-en').textContent = 'Loading definition...';
+
+  const existing = words.find(x => x.w.toLowerCase() === cleanW);
+  const addBtn = document.getElementById('dict-add-btn');
+  if (existing) {
+    addBtn.textContent = '✅ Already in Your Vault';
+    addBtn.disabled = true;
+    addBtn.style.opacity = '0.65';
+  } else {
+    addBtn.textContent = '➕ Add to My Vault';
+    addBtn.disabled = false;
+    addBtn.style.opacity = '1';
+  }
+
+  document.getElementById('dict-modal').classList.add('open');
+  speakText(cleanW);
+
+  // If already in vault, show local data immediately
+  if (existing) {
+    activeLookup.ipa = existing.ipa;
+    activeLookup.tr = existing.tr;
+    document.getElementById('dict-ipa').textContent = existing.ipa;
+    document.getElementById('dict-tr').textContent = existing.tr;
+  }
+
+  // Fetch Turkish translation (MyMemory API) + English IPA/Definition (DictionaryAPI) in parallel
+  try {
+    const [trRes, enRes] = await Promise.allSettled([
+      fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanW)}&langpair=en|tr`),
+      fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanW)}`)
+    ]);
+
+    if (trRes.status === 'fulfilled' && trRes.value.ok && !existing) {
+      const trData = await trRes.value.json();
+      const translated = trData?.responseData?.translatedText || 'Çeviri bulunamadı';
+      activeLookup.tr = translated;
+      document.getElementById('dict-tr').textContent = translated;
+    }
+
+    if (enRes.status === 'fulfilled' && enRes.value.ok) {
+      const enData = await enRes.value.json();
+      const entry = enData[0];
+      const ipa = entry?.phonetic || (entry?.phonetics || []).find(p => p.text)?.text || '/-/';
+      const meaningObj = entry?.meanings?.[0];
+      const pos = meaningObj?.partOfSpeech ? `(${meaningObj.partOfSpeech}) ` : '';
+      const def = meaningObj?.definitions?.[0]?.definition || '';
+      activeLookup.ipa = ipa;
+      activeLookup.en = pos + def;
+      document.getElementById('dict-ipa').textContent = ipa;
+      document.getElementById('dict-en').textContent = activeLookup.en || 'No English definition available.';
+    } else {
+      document.getElementById('dict-en').textContent = 'Inflected form or specialized term.';
+    }
+  } catch (e) {
+    document.getElementById('dict-en').textContent = 'Offline — connect to internet for live lookup.';
+  }
+}
+
+function closeDict() {
+  document.getElementById('dict-modal').classList.remove('open');
+}
+
+function addLookedUpWordToVault() {
+  if (!activeLookup.w || !activeLookup.tr) return;
+  const exists = words.some(x => x.w.toLowerCase() === activeLookup.w.toLowerCase());
+  if (exists) return;
+
+  words.unshift({
+    w: activeLookup.w,
+    ipa: activeLookup.ipa || '/-/',
+    tr: activeLookup.tr,
+    cat: 'YDS Verbs',
+    ex: activeLookup.sentence || `Context: ${activeLookup.w}`
+  });
+  deletedWords = deletedWords.filter(d => d !== activeLookup.w.toLowerCase());
+  saveState();
+  renderChips();
+  renderCard();
+  if (document.getElementById('view-list').style.display !== 'none') renderList();
+  closeDict();
+  showToast(`⚡ Added "${activeLookup.w}" to your Vault!`);
+}
+
+// ==========================================
+// YDS CONTEXT CLOZE & SPEED DRILL ENGINE
+// ==========================================
 function setDrillMode(m) {
   drillMode = m;
   document.getElementById('mode-cloze').classList.toggle('active', m === 'cloze');
@@ -757,16 +982,25 @@ function setDrillMode(m) {
   nextQuiz();
 }
 
-function maskWordInSentence(sentence, targetWord) {
+function buildInteractiveCloze(sentence, targetWord) {
   const root = targetWord.split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const regex = new RegExp(`\\b${root}[a-z]*\\b`, 'i');
+  const safeSentence = sentence.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
   if (regex.test(sentence)) {
-    return sentence.replace(regex, '<span class="blank-slot">_____</span>');
+    const parts = sentence.split(regex);
+    const interactiveParts = parts.map(part =>
+      part.replace(/([A-Za-z]+(?:-[A-Za-z]+)*)/g, m =>
+        m.length >= 3 ? `<span class="tap-w" onclick="lookupWord('${m}', '${safeSentence}')">${m}</span>` : m
+      )
+    );
+    return interactiveParts.join('<span class="blank-slot">_____</span>');
   }
-  return `${sentence} <span class="blank-slot">[?]</span>`;
+  return `${makeSentenceInteractive(sentence, sentence)} <span class="blank-slot">[?]</span>`;
 }
 
 function nextQuiz() {
+  stopAllAudio();
   quizAnswered = false;
   document.getElementById('q-feedback').style.display = 'none';
   if (words.length < 4) return;
@@ -787,7 +1021,7 @@ function nextQuiz() {
   const opts = [currentQuizWord, ...distractors].sort(() => Math.random() - 0.5);
 
   if (drillMode === 'cloze') {
-    document.getElementById('q-cloze-text').innerHTML = maskWordInSentence(currentQuizWord.ex, currentQuizWord.w);
+    document.getElementById('q-cloze-text').innerHTML = buildInteractiveCloze(currentQuizWord.ex, currentQuizWord.w);
     document.getElementById('q-options').innerHTML = opts.map(o => `
       <button class="opt-btn" onclick="checkQuiz(this, '${o.w.replace(/'/g, "\\'")}')">${o.w}</button>
     `).join('');
@@ -825,7 +1059,9 @@ function checkQuiz(btn, chosenW) {
   speakText(currentQuizWord.w);
 }
 
-// List View
+// ==========================================
+// FULL VAULT LIST VIEW
+// ==========================================
 function renderList() {
   const q = (document.getElementById('search-box').value || '').toLowerCase();
   const filtered = words.filter(x =>
@@ -836,7 +1072,7 @@ function renderList() {
       <div>
         <h3>${x.w} <span style="font-size:12px;color:var(--accent);font-weight:500;">${x.ipa}</span></h3>
         <div class="tr">${x.tr}</div>
-        <div class="ex">${x.ex}</div>
+        <div class="ex">${makeSentenceInteractive(x.ex, x.ex)}</div>
       </div>
       <div class="item-actions">
         <button class="audio-btn" onclick="speakText('${x.w.replace(/'/g, "\\'")}')">🔊</button>
@@ -847,6 +1083,7 @@ function renderList() {
 }
 
 function switchTab(tab) {
+  stopAllAudio();
   ['cards', 'quiz', 'list'].forEach(t => {
     document.getElementById(`view-${t}`).style.display = t === tab ? 'block' : 'none';
     document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
@@ -866,7 +1103,7 @@ function saveSheetUrl() {
   const val = document.getElementById('sheet-url-input').value.trim();
   if (val) {
     sheetUrl = val;
-    localStorage.setItem('yds_vault_sheet_url_v3', sheetUrl);
+    localStorage.setItem('yds_vault_sheet_url_v4', sheetUrl);
   }
   closeSync();
   syncFromGoogleSheet(true);
@@ -919,7 +1156,6 @@ document.head.appendChild(link);
 updateStats();
 renderChips();
 renderCard();
-// Auto-pull new words from Google Sheet silently on every app launch
 syncFromGoogleSheet(false);
 </script>
 </body>
