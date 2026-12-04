@@ -103,12 +103,17 @@
     /* Flashcard */
     .flashcard {
       background: linear-gradient(180deg, var(--card) 0%, #0d1424 100%);
-      border: 1px solid var(--border); border-radius: 22px; padding: 22px 18px;
-      min-height: 310px; display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid var(--border); border-radius: 22px; padding: 20px 18px;
+      min-height: 320px; display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: 0 14px 34px rgba(0,0,0,0.4); position: relative;
-      touch-action: pan-y; transition: transform 0.18s ease-out;
+      touch-action: pan-y; transition: transform 0.18s ease-out, border-color 0.2s, box-shadow 0.2s;
     }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .flashcard.flash-again { border-color: var(--red); box-shadow: 0 0 24px rgba(239,68,68,0.35); }
+    .flashcard.flash-hard { border-color: var(--amber); box-shadow: 0 0 24px rgba(245,158,11,0.35); }
+    .flashcard.flash-good { border-color: var(--green); box-shadow: 0 0 24px rgba(34,197,94,0.35); }
+    .flashcard.flash-easy { border-color: var(--accent); box-shadow: 0 0 24px rgba(56,189,248,0.35); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 3; }
     .card-top-right { display: flex; align-items: center; gap: 6px; }
     .tag {
       font-size: 10px; font-weight: 800; text-transform: uppercase;
@@ -121,28 +126,49 @@
     }
     .icon-del {
       background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #f87171; width: 28px; height: 28px; border-radius: 8px;
-      display: grid; place-items: center; font-size: 12px; cursor: pointer;
+      color: #f87171; width: 32px; height: 32px; border-radius: 9px;
+      display: grid; place-items: center; font-size: 13px; cursor: pointer;
     }
 
-    .word-center { text-align: center; margin: 20px 0; }
-    .word-title { font-size: 32px; font-weight: 900; letter-spacing: -0.5px; margin: 0 0 8px; }
+    /* Large Hit-Box Upper Pronounce Zone */
+    .pronounce-zone {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin: 10px 0;
+      padding: 16px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: background 0.14s, transform 0.1s;
+    }
+    .pronounce-zone:active {
+      background: rgba(56, 189, 248, 0.1);
+      transform: scale(0.985);
+    }
+    .word-title { font-size: 33px; font-weight: 900; letter-spacing: -0.5px; margin: 0 0 10px; }
     .ipa-row {
       display: inline-flex; align-items: center; gap: 10px;
       background: var(--card-2); border: 1px solid var(--border);
-      padding: 6px 14px; border-radius: 999px;
+      padding: 7px 16px; border-radius: 999px;
     }
     .ipa { font-family: "Lucida Sans Unicode", "DejaVu Sans", sans-serif; color: var(--accent); font-size: 15px; }
     .audio-btn {
       background: var(--accent); color: #090d16; border: none;
-      width: 32px; height: 32px; border-radius: 50%;
-      display: grid; place-items: center; font-size: 15px; cursor: pointer; font-weight: bold; flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 16px; cursor: pointer; font-weight: bold; flex-shrink: 0;
     }
-    .audio-btn.playing { animation: pulse 0.7s infinite alternate; }
-    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.16); } }
+    .audio-btn.playing { animation: pulse 0.55s infinite alternate; background: #7dd3fc; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.18); } }
+    .pronounce-hint {
+      font-size: 11px; color: var(--muted); margin-top: 8px; opacity: 0.75;
+    }
 
     .reveal-box {
-      border-top: 1px dashed var(--border); padding-top: 16px; margin-top: 8px; text-align: center;
+      border-top: 1px dashed var(--border); padding-top: 14px; margin-top: 4px; text-align: center;
+      position: relative; z-index: 3;
     }
     .tr-meaning { font-size: 20px; font-weight: 800; color: #4ade80; margin-bottom: 8px; }
     .example-sentence {
@@ -151,9 +177,11 @@
       user-select: text;
     }
     .tap-hint {
-      text-align: center; color: var(--muted); font-size: 13px;
-      padding: 18px; border: 1px dashed var(--border); border-radius: 12px; cursor: pointer;
+      text-align: center; color: var(--muted); font-size: 13px; font-weight: 600;
+      padding: 18px; border: 1px dashed var(--border); border-radius: 14px; cursor: pointer;
+      background: rgba(255,255,255,0.015);
     }
+    .tap-hint:active { background: rgba(56, 189, 248, 0.08); border-color: var(--accent); color: var(--text); }
 
     /* Tappable sentence words */
     .tap-w {
@@ -171,16 +199,18 @@
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 12px;
     }
     .sm2-btn {
-      border-radius: 12px; padding: 10px 4px; text-align: center; cursor: pointer;
+      border-radius: 12px; padding: 11px 4px; text-align: center; cursor: pointer;
       border: 1px solid var(--border); background: var(--card); color: var(--text);
       display: flex; flex-direction: column; align-items: center; gap: 2px;
+      transition: transform 0.1s, filter 0.15s;
     }
+    .sm2-btn:active { transform: scale(0.92); filter: brightness(1.25); }
     .sm2-btn strong { font-size: 12px; }
-    .sm2-btn small { font-size: 10px; opacity: 0.8; }
-    .sm2-again { border-color: var(--red); background: rgba(239,68,68,0.14); color: #f87171; }
-    .sm2-hard { border-color: var(--amber); background: rgba(245,158,11,0.14); color: #fbbf24; }
-    .sm2-good { border-color: var(--green); background: rgba(34,197,94,0.14); color: #4ade80; }
-    .sm2-easy { border-color: var(--accent); background: rgba(56,189,248,0.14); color: var(--accent); }
+    .sm2-btn small { font-size: 10px; opacity: 0.85; }
+    .sm2-again { border-color: var(--red); background: rgba(239,68,68,0.15); color: #f87171; }
+    .sm2-hard { border-color: var(--amber); background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .sm2-good { border-color: var(--green); background: rgba(34,197,94,0.15); color: #4ade80; }
+    .sm2-easy { border-color: var(--accent); background: rgba(56,189,248,0.15); color: var(--accent); }
 
     .nav-row {
       display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px;
@@ -189,7 +219,11 @@
     /* Context Cloze & Quiz */
     .quiz-box {
       background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
+    .quiz-box.quiz-hit { border-color: var(--green); box-shadow: 0 0 24px rgba(34,197,94,0.28); }
+    .quiz-box.quiz-miss { border-color: var(--red); box-shadow: 0 0 24px rgba(239,68,68,0.28); }
+
     .mode-switch {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px;
       background: var(--bg); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
@@ -216,15 +250,22 @@
       width: 100%; text-align: left; padding: 13px 15px;
       background: var(--card-2); border: 1px solid var(--border);
       border-radius: 12px; color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: transform 0.1s;
     }
-    .opt-btn.correct { background: rgba(34, 197, 94, 0.2); border-color: var(--green); color: #4ade80; }
-    .opt-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--red); color: #f87171; }
+    .opt-btn:active { transform: scale(0.98); }
+    .opt-btn.correct { background: rgba(34, 197, 94, 0.22); border-color: var(--green); color: #4ade80; }
+    .opt-btn.wrong { background: rgba(239, 68, 68, 0.22); border-color: var(--red); color: #f87171; animation: shake 0.28s; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
 
     /* Vault List */
-    .search-input {
+    .search-input, .select-input {
       width: 100%; padding: 12px 14px; border-radius: 12px;
       background: var(--card); border: 1px solid var(--border);
-      color: var(--text); font-size: 14px; margin-bottom: 12px;
+      color: var(--text); font-size: 14px; margin-bottom: 10px;
     }
     .vault-item {
       background: var(--card); border: 1px solid var(--border);
@@ -252,7 +293,7 @@
       border-radius: 12px; color: var(--text); padding: 11px 12px;
       font-family: monospace; font-size: 12px; margin: 8px 0;
     }
-    textarea { min-height: 90px; }
+    textarea { min-height: 85px; }
 
     /* Tap-to-Define Popup */
     .dict-card {
@@ -280,7 +321,7 @@
     .toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       background: #1e293b; border: 1px solid var(--accent); color: var(--text);
-      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
       z-index: 60; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
       white-space: nowrap;
     }
@@ -298,7 +339,7 @@
   </div>
   <div class="header-actions">
     <button class="btn" onclick="syncFromGoogleSheet(true)" title="Pull latest from Google Sheet">🔄 Pull</button>
-    <button class="btn btn-primary" onclick="openSync()">☁️ Cloud</button>
+    <button class="btn btn-primary" onclick="openSync()">➕ / ☁️</button>
   </div>
 </header>
 
@@ -323,14 +364,18 @@
           <button class="icon-del" onclick="deleteCurrentCard()" title="Remove word">🗑️</button>
         </div>
       </div>
-      <div class="word-center">
+
+      <!-- Large Hit-Box Upper Pronounce Zone -->
+      <div class="pronounce-zone" onclick="speakCurrent()" title="Tap anywhere here to pronounce">
         <h2 class="word-title" id="fc-word">alleviate</h2>
         <div class="ipa-row">
           <span class="ipa" id="fc-ipa">/əˈliːvieɪt/</span>
-          <button class="audio-btn" id="fc-audio" onclick="speakCurrent()" title="Listen">🔊</button>
+          <button class="audio-btn" id="fc-audio" type="button">🔊</button>
         </div>
+        <div class="pronounce-hint">Tap anywhere above to hear pronunciation</div>
       </div>
-      <div id="fc-hidden" class="tap-hint" onclick="revealCard()">Tap to reveal meaning & YDS context</div>
+
+      <div id="fc-hidden" class="tap-hint" onclick="revealCard()">Tap here to reveal meaning &amp; context</div>
       <div id="fc-revealed" class="reveal-box" style="display:none">
         <div class="tr-meaning" id="fc-tr">Hafifletmek, dindirmek</div>
         <div class="example-sentence" id="fc-ex">Antidepressants take weeks to alleviate symptoms.</div>
@@ -352,22 +397,22 @@
 
   <!-- TAB 2: YDS DRILLS (CLOZE & SPEED) -->
   <section id="view-quiz" style="display:none">
-    <div class="quiz-box">
+    <div class="quiz-box" id="quiz-box">
       <div class="mode-switch">
         <button class="mode-pill active" id="mode-cloze" onclick="setDrillMode('cloze')">🧩 YDS Sentence Cloze</button>
         <button class="mode-pill" id="mode-sniper" onclick="setDrillMode('sniper')">⚡ Speed Meaning</button>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <span style="font-size:12px; color:var(--muted); font-weight:700;" id="quiz-streak">Streak: 0 🔥</span>
-        <button class="audio-btn" style="width:28px; height:28px; font-size:13px;" onclick="speakText(currentQuizWord.w)">🔊</button>
+        <button class="audio-btn" style="width:32px; height:32px; font-size:14px;" onclick="speakText(currentQuizWord.w)">🔊</button>
       </div>
 
       <div id="cloze-area">
         <div class="cloze-sentence" id="q-cloze-text">Loading sentence...</div>
-        <div class="cloze-tip">💡 Tap any word in the sentence to look it up or add it to your Vault</div>
+        <div class="cloze-tip">💡 Tap any word in the sentence to look it up or save to Vault</div>
       </div>
       <div id="sniper-area" style="display:none">
-        <div style="font-size:28px; font-weight:900; margin-bottom:4px;" id="q-word">undermine</div>
+        <div style="font-size:28px; font-weight:900; margin-bottom:4px; cursor:pointer;" id="q-word" onclick="speakText(currentQuizWord.w)">undermine</div>
         <div style="font-size:13px; color:var(--accent); margin-bottom:14px;" id="q-ipa">/ˌʌndərˈmaɪn/</div>
       </div>
 
@@ -379,6 +424,9 @@
 
   <!-- TAB 3: FULL VAULT -->
   <section id="view-list" style="display:none">
+    <button class="btn btn-purple" style="width:100%; justify-content:center; padding:12px; margin-bottom:10px;" onclick="openSync('Movies & Series')">
+      🎬 + Add Movie / Series / Custom Word
+    </button>
     <input type="text" class="search-input" id="search-box" placeholder="Search English, Turkish, or category..." oninput="renderList()" />
     <div id="vault-list"></div>
   </section>
@@ -391,7 +439,7 @@
       <div style="display:flex; align-items:center; gap:10px;">
         <h2 style="margin:0; font-size:24px; color:var(--accent);" id="dict-word">word</h2>
         <span style="font-size:14px; color:var(--muted);" id="dict-ipa"></span>
-        <button class="audio-btn" style="width:30px; height:30px; font-size:14px;" onclick="speakText(activeLookup.w)">🔊</button>
+        <button class="audio-btn" style="width:32px; height:32px; font-size:14px;" onclick="speakText(activeLookup.w)">🔊</button>
       </div>
       <button class="btn" onclick="closeDict()">✕</button>
     </div>
@@ -401,33 +449,55 @@
       <div style="font-size:11px; color:var(--muted); font-weight:700; margin-top:10px;">DEFINITION</div>
       <div class="dict-en" id="dict-en">Fetching definition...</div>
     </div>
+    <label style="font-size:11px; color:var(--accent); font-weight:700;">SAVE TO CATEGORY</label>
+    <select class="select-input" id="dict-cat-select">
+      <option value="Movies & Series">🎬 Movies & Series</option>
+      <option value="YDS Verbs">YDS Verbs</option>
+      <option value="Nouns & Adj">Nouns & Adj</option>
+      <option value="Connectors">Connectors</option>
+      <option value="Street & Idioms">Street & Idioms</option>
+    </select>
     <button class="btn btn-green" id="dict-add-btn" style="width:100%; justify-content:center; padding:13px; font-size:14px;" onclick="addLookedUpWordToVault()">
       ➕ Add to My Vault
     </button>
   </div>
 </div>
 
-<!-- CLOUD SYNC MODAL -->
+<!-- CLOUD & ADD WORD MODAL -->
 <div class="modal-backdrop" id="sync-modal" onclick="if(event.target===this) closeSync()">
   <div class="modal">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="margin:0;">☁️ Live Cloud Database</h3>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">➕ Add Words &amp; ☁️ Cloud</h3>
       <button class="btn" onclick="closeSync()">✕</button>
     </div>
-    <p style="font-size:12px; color:var(--muted); line-height:1.5; margin:8px 0;">
-      Connected to your <b>YDS Vault Database</b> Google Sheet. Whenever Gemini adds new words to your Sheet, this app pulls them automatically on startup!
-    </p>
+
+    <!-- Quick Single Word Form -->
+    <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:14px;">
+      <div style="font-size:12px; font-weight:800; color:var(--purple); margin-bottom:6px;">🎬 Quick Add Word (Auto-Fills IPA &amp; Meaning if blank)</div>
+      <input type="text" class="field-input" id="quick-w" placeholder="English word or phrase (e.g. pull off, subtle)" style="font-family:inherit; font-size:13px;" />
+      <input type="text" class="field-input" id="quick-tr" placeholder="Turkish meaning (optional — auto-translates if empty)" style="font-family:inherit; font-size:13px;" />
+      <select class="select-input" id="quick-cat" style="margin-top:6px;">
+        <option value="Movies & Series">🎬 Movies & Series</option>
+        <option value="YDS Verbs">YDS Verbs</option>
+        <option value="Nouns & Adj">Nouns & Adj</option>
+        <option value="Connectors">Connectors</option>
+        <option value="Street & Idioms">Street & Idioms</option>
+      </select>
+      <input type="text" class="field-input" id="quick-ex" placeholder="Example sentence from movie/series (optional)" style="font-family:inherit; font-size:13px;" />
+      <button class="btn btn-green" style="width:100%; justify-content:center; padding:11px; margin-top:4px;" onclick="quickAddWord()">➕ Save Word to Vault</button>
+    </div>
+
     <label style="font-size:11px; color:var(--accent); font-weight:700;">GOOGLE SHEET URL</label>
     <input type="text" class="field-input" id="sheet-url-input" />
     <div style="display:flex; gap:8px; margin-bottom:14px;">
-      <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="saveSheetUrl()">💾 Save & Pull Now</button>
+      <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="saveSheetUrl()">💾 Save &amp; Pull Now</button>
       <button class="btn" onclick="exportBackup()">📋 Copy All</button>
     </div>
 
     <div style="border-top:1px solid var(--border); padding-top:12px;">
-      <label style="font-size:11px; color:var(--muted); font-weight:700;">QUICK MANUAL PASTE (OPTIONAL)</label>
-      <textarea id="sync-input" placeholder="word | /ipa/ | turkish | Category | Example sentence"></textarea>
-      <button class="btn btn-green" style="width:100%; justify-content:center; padding:11px;" onclick="manualSync()">Import Text Above</button>
+      <label style="font-size:11px; color:var(--muted); font-weight:700;">BULK IMPORT (PIPE FORMAT)</label>
+      <textarea id="sync-input" placeholder="word | /ipa/ | turkish | Movies & Series | Example sentence"></textarea>
+      <button class="btn btn-amber" style="width:100%; justify-content:center; padding:10px;" onclick="manualSync()">Import Bulk Lines</button>
     </div>
   </div>
 </div>
@@ -473,8 +543,8 @@ const DEFAULT_WORDS = [
   {w:"audit", ipa:"/ˈɔːdɪt/", tr:"Denetim, teftiş / denetlemek", cat:"Nouns & Adj", ex:"Independent audits confirmed the accuracy of the records."},
   {w:"advertise", ipa:"/ˈædvərtaɪz/", tr:"Reklamını yapmak, duyurmak", cat:"YDS Verbs", ex:"They advertised the new release across social platforms."},
   {w:"vague", ipa:"/veɪɡ/", tr:"Belirsiz, muğlak, üstü kapalı", cat:"Nouns & Adj", ex:"His explanation was too vague to be useful."},
-  {w:"dignify", ipa:"/ˈdɪɡnɪfaɪ/", tr:"Değer vermek, ciddiye alıp cevap vermek", cat:"Street & Idioms", ex:"Don't even dignify that troll's comment with a reply."},
-  {w:"bargain", ipa:"/ˈbɑːrɡɪn/", tr:"Pazarlık / kelepir, uygun fiyatlı şey", cat:"Street & Idioms", ex:"Getting that wireless mouse at half price was a real bargain."},
+  {w:"dignify", ipa:"/ˈdɪɡnɪfaɪ/", tr:"Değer vermek, ciddiye alıp cevap vermek", cat:"Movies & Series", ex:"Don't even dignify that troll's comment with a reply."},
+  {w:"bargain", ipa:"/ˈbɑːrɡɪn/", tr:"Pazarlık / kelepir, uygun fiyatlı şey", cat:"Movies & Series", ex:"Getting that wireless mouse at half price was a real bargain."},
   {w:"courtesy", ipa:"/ˈkɜːrtəsi/", tr:"Nezaket, kibarlık", cat:"Nouns & Adj", ex:"Basic courtesy costs nothing even in competitive lobbies."},
   {w:"harbor", ipa:"/ˈhɑːrbər/", tr:"Liman / (duygu, şüphe) barındırmak", cat:"Nouns & Adj", ex:"Roman concrete protected massive harbor structures."},
   {w:"conceal", ipa:"/kənˈsiːl/", tr:"Gizlemek, saklamak", cat:"YDS Verbs", ex:"The firm tried to conceal the drug's adverse side effects."},
@@ -488,7 +558,7 @@ const DEFAULT_WORDS = [
   {w:"allocate", ipa:"/ˈæləkeɪt/", tr:"Tahsis etmek, paylaştırmak", cat:"YDS Verbs", ex:"The university allocated two million dollars to the lab."},
   {w:"calibration", ipa:"/ˌkælɪˈbreɪʃən/", tr:"Kalibrasyon, hassas ayar", cat:"Nouns & Adj", ex:"Sensitive sensors require regular calibration."},
   {w:"embrace", ipa:"/ɪmˈbreɪs/", tr:"Kucaklamak, sarılmak / (fikri) benimsemek", cat:"YDS Verbs", ex:"Engineers quickly embraced the new simulation workflow."},
-  {w:"breather", ipa:"/ˈbriːðər/", tr:"Kısa mola, soluklanma arası", cat:"Street & Idioms", ex:"Take a quick breather before tackling the next question."},
+  {w:"breather", ipa:"/ˈbriːðər/", tr:"Kısa mola, soluklanma arası", cat:"Movies & Series", ex:"Take a quick breather before tackling the next question."},
   {w:"blur", ipa:"/blɜːr/", tr:"Bulanıklaştırmak / bulanıklık", cat:"YDS Verbs", ex:"Atmospheric turbulence blurs incoming starlight."},
   {w:"distortion", ipa:"/dɪˈstɔːrʃən/", tr:"Bozulma, çarpıtma", cat:"Nouns & Adj", ex:"Space telescopes operate above atmospheric distortion."},
   {w:"finite", ipa:"/ˈfaɪnaɪt/", tr:"Sonlu, sınırlı", cat:"Nouns & Adj", ex:"Fossil fuels are finite resources beneath the crust."},
@@ -507,10 +577,10 @@ const DEFAULT_WORDS = [
   {w:"accumulate", ipa:"/əˈkjuːmjəleɪt/", tr:"Birikmek, biriktirmek, yığmak", cat:"YDS Verbs", ex:"Toxins can accumulate in tissues over prolonged periods."}
 ];
 
-let words = JSON.parse(localStorage.getItem('yds_vault_words_v4') || 'null') || DEFAULT_WORDS;
-let srs = JSON.parse(localStorage.getItem('yds_vault_srs_v4') || '{}');
-let deletedWords = JSON.parse(localStorage.getItem('yds_vault_deleted_v4') || '[]');
-let sheetUrl = localStorage.getItem('yds_vault_sheet_url_v4') || DEFAULT_SHEET_URL;
+let words = JSON.parse(localStorage.getItem('yds_vault_words_v5') || 'null') || DEFAULT_WORDS;
+let srs = JSON.parse(localStorage.getItem('yds_vault_srs_v5') || '{}');
+let deletedWords = JSON.parse(localStorage.getItem('yds_vault_deleted_v5') || '[]');
+let sheetUrl = localStorage.getItem('yds_vault_sheet_url_v5') || DEFAULT_SHEET_URL;
 
 let activeCat = 'Due';
 let currentIdx = 0;
@@ -521,9 +591,9 @@ let quizAnswered = false;
 let activeLookup = { w: '', ipa: '/-/', tr: '', en: '', sentence: '' };
 
 function saveState() {
-  localStorage.setItem('yds_vault_words_v4', JSON.stringify(words));
-  localStorage.setItem('yds_vault_srs_v4', JSON.stringify(srs));
-  localStorage.setItem('yds_vault_deleted_v4', JSON.stringify(deletedWords));
+  localStorage.setItem('yds_vault_words_v5', JSON.stringify(words));
+  localStorage.setItem('yds_vault_srs_v5', JSON.stringify(srs));
+  localStorage.setItem('yds_vault_deleted_v5', JSON.stringify(deletedWords));
   updateStats();
 }
 
@@ -532,14 +602,15 @@ function showToast(msg) {
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.style.display = 'none', 2600);
+  window._toastTimer = setTimeout(() => t.style.display = 'none', 2300);
 }
 
 // ==========================================
-// BUG FIX #1: RACE-FREE AUDIO ENGINE
+// INSTANT ZERO-LATENCY AUDIO ENGINE
 // ==========================================
 let speechSeq = 0;
 let currentAudioObj = null;
+const audioUrlCache = {};
 
 function stopAllAudio() {
   speechSeq++;
@@ -557,7 +628,7 @@ function stopAllAudio() {
   if (btn) btn.classList.remove('playing');
 }
 
-async function speakText(text) {
+function speakText(text) {
   stopAllAudio();
   const mySeq = speechSeq;
   const clean = text.replace(/\s*\(.*?\)\s*/g, '').trim();
@@ -569,67 +640,59 @@ async function speakText(text) {
     if (mySeq === speechSeq && btn) btn.classList.remove('playing');
   };
 
-  // Tier 1: DictionaryAPI real human MP3 pronunciation (100% immune to Android TTS queue race bugs)
-  try {
-    const baseWord = clean.split(' ')[0].toLowerCase().replace(/[^a-z-]/g, '');
-    if (baseWord && !clean.includes(' ')) {
-      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(baseWord)}`);
-      if (mySeq !== speechSeq) return;
-      if (res.ok) {
-        const data = await res.json();
-        const phonetics = data[0]?.phonetics || [];
-        const usAudio = phonetics.find(p => p.audio && p.audio.includes('-us')) || phonetics.find(p => p.audio && p.audio.length > 0);
-        if (usAudio) {
-          const audio = new Audio(usAudio.audio);
-          currentAudioObj = audio;
-          audio.onended = done;
-          audio.onerror = () => { if (mySeq === speechSeq) playWebSpeech(clean, mySeq, done); };
-          await audio.play();
-          return;
-        }
-      }
-    }
-  } catch (e) {}
-
-  if (mySeq !== speechSeq) return;
-  playWebSpeech(clean, mySeq, done);
-}
-
-function playWebSpeech(clean, mySeq, done) {
-  if (!('speechSynthesis' in window)) {
-    playGoogleTTS(clean, mySeq, done);
+  // 1. If we already cached the Dictionary MP3 URL for this word, play it instantaneously (0ms)
+  const key = clean.toLowerCase();
+  if (audioUrlCache[key]) {
+    const audio = new Audio(audioUrlCache[key]);
+    currentAudioObj = audio;
+    audio.onended = done;
+    audio.onerror = done;
+    audio.play().catch(done);
     return;
   }
-  try {
-    window.speechSynthesis.cancel();
-    // 60ms settle delay prevents Android Chrome from speaking the previous cancelled utterance
-    setTimeout(() => {
-      if (mySeq !== speechSeq) return;
+
+  // 2. Otherwise speak IMMEDIATELY via local device SpeechSynthesis (0ms network wait — never lags or queues!)
+  let spokeLocally = false;
+  if ('speechSynthesis' in window) {
+    try {
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = 'en-US';
-      u.rate = 0.92;
+      u.rate = 0.94;
       const voices = window.speechSynthesis.getVoices();
       const enVoice = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en'));
       if (enVoice) u.voice = enVoice;
       u.onend = done;
-      u.onerror = () => { if (mySeq === speechSeq) playGoogleTTS(clean, mySeq, done); };
+      u.onerror = done;
       window.speechSynthesis.speak(u);
-      setTimeout(done, 2600);
-    }, 60);
-  } catch (e) {
-    playGoogleTTS(clean, mySeq, done);
+      spokeLocally = true;
+      setTimeout(done, 2200);
+    } catch (e) {}
   }
-}
 
-async function playGoogleTTS(word, mySeq, done) {
-  if (mySeq !== speechSeq) return;
-  try {
-    const audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(word)}`);
-    currentAudioObj = audio;
-    audio.onended = done;
-    audio.onerror = done;
-    await audio.play();
-  } catch (e) { done(); }
+  // 3. Silently prefetch Dictionary MP3 in background for next tap (never fires late audio on current tap)
+  if (!clean.includes(' ')) {
+    const baseWord = key.replace(/[^a-z-]/g, '');
+    if (baseWord) {
+      fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(baseWord)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data) return;
+          const phonetics = data[0]?.phonetics || [];
+          const usAudio = phonetics.find(p => p.audio && p.audio.includes('-us')) || phonetics.find(p => p.audio && p.audio.length > 0);
+          if (usAudio) {
+            audioUrlCache[key] = usAudio.audio;
+            // Only play right now if local SpeechSynthesis wasn't available at all
+            if (!spokeLocally && mySeq === speechSeq) {
+              const audio = new Audio(usAudio.audio);
+              currentAudioObj = audio;
+              audio.onended = done;
+              audio.onerror = done;
+              audio.play().catch(done);
+            }
+          }
+        }).catch(() => {});
+    }
+  }
 }
 
 if ('speechSynthesis' in window) {
@@ -699,7 +762,7 @@ async function syncFromGoogleSheet(manualTrigger = false) {
 }
 
 // ==========================================
-// SM-2 SPACED REPETITION & NAVIGATION
+// SM-2 SPACED REPETITION & NO-STACKING DECK
 // ==========================================
 function isDue(wordObj) {
   const rec = srs[wordObj.w];
@@ -710,10 +773,12 @@ function isDue(wordObj) {
 function getFiltered() {
   if (activeCat === 'Due') {
     const dueList = words.filter(isDue);
-    return dueList.length ? dueList : words;
+    // FIX: Never silently fall back to already-scheduled words when Due Queue hits 0!
+    return dueList;
   }
   if (activeCat === 'All') return words;
   if (activeCat === 'Learning') return words.filter(x => srs[x.w] && srs[x.w].interval < 4);
+  if (activeCat === 'Movies & Series') return words.filter(x => x.cat === 'Movies & Series' || x.cat === 'Street & Idioms');
   return words.filter(x => x.cat === activeCat);
 }
 
@@ -734,13 +799,14 @@ function updateStats() {
 }
 
 function renderChips() {
-  const cats = ['Due', 'All', 'Learning', 'YDS Verbs', 'Connectors', 'Nouns & Adj', 'Street & Idioms'];
+  const cats = ['Due', 'Movies & Series', 'YDS Verbs', 'Connectors', 'Nouns & Adj', 'Learning', 'All'];
   const el = document.getElementById('cat-chips');
-  el.innerHTML = cats.map(c => `
-    <button class="chip ${activeCat === c ? 'active' : ''}" onclick="setCat('${c}')">
-      ${c === 'Due' ? '🎯 Due Queue' : c}
-    </button>
-  `).join('');
+  el.innerHTML = cats.map(c => {
+    let label = c;
+    if (c === 'Due') label = '🎯 Due Queue';
+    if (c === 'Movies & Series') label = '🎬 Movies & Series';
+    return `<button class="chip ${activeCat === c ? 'active' : ''}" onclick="setCat('${c}')">${label}</button>`;
+  }).join('');
 }
 
 function setCat(c) {
@@ -751,7 +817,6 @@ function setCat(c) {
   renderCard();
 }
 
-// Make every word in an example sentence tappable for instant lookup
 function makeSentenceInteractive(sentence, fullContext) {
   const safeCtx = (fullContext || sentence).replace(/'/g, "\\'").replace(/"/g, '&quot;');
   return sentence.replace(/([A-Za-z]+(?:-[A-Za-z]+)*)/g, (match) => {
@@ -762,7 +827,27 @@ function makeSentenceInteractive(sentence, fullContext) {
 
 function renderCard() {
   const list = getFiltered();
-  if (!list.length) return;
+  const cardEl = document.getElementById('flashcard');
+  const sm2Grid = document.querySelector('.sm2-grid');
+  const navRow = document.querySelector('.nav-row');
+
+  if (!list.length) {
+    // Clean "All Caught Up!" state when Due Queue reaches 0 — impossible to spam/stack ratings!
+    document.getElementById('fc-cat').textContent = activeCat === 'Due' ? '🎯 Due Queue Complete' : activeCat;
+    document.getElementById('fc-interval').textContent = '0 Due';
+    document.getElementById('fc-word').textContent = 'All Caught Up! 🎉';
+    document.getElementById('fc-ipa').textContent = 'You reviewed every due card';
+    document.getElementById('fc-hidden').style.display = 'block';
+    document.getElementById('fc-hidden').innerHTML = `Switch to <b>All</b> or <b>Movies &amp; Series</b> to keep practicing freely, or wait for your next scheduled interval.`;
+    document.getElementById('fc-revealed').style.display = 'none';
+    sm2Grid.style.opacity = '0.35';
+    sm2Grid.style.pointerEvents = 'none';
+    return;
+  }
+
+  sm2Grid.style.opacity = '1';
+  sm2Grid.style.pointerEvents = 'auto';
+
   if (currentIdx >= list.length) currentIdx = 0;
   if (currentIdx < 0) currentIdx = list.length - 1;
   const item = list[currentIdx];
@@ -777,18 +862,20 @@ function renderCard() {
   const badge = document.getElementById('fc-interval');
   if (!rec) badge.textContent = 'New';
   else if (rec.interval < 1) badge.textContent = 'Review Soon';
-  else badge.textContent = `Interval: ${rec.interval}d`;
+  else badge.textContent = `Next: ${rec.interval}d`;
 
   const baseInt = rec ? Math.max(1, rec.interval) : 1;
   document.getElementById('lbl-hard').textContent = rec ? `${Math.max(1, Math.round(baseInt * 1.2))}d` : '12 hrs';
   document.getElementById('lbl-good').textContent = rec ? `${Math.round(baseInt * 2.2)}d` : '1 day';
   document.getElementById('lbl-easy').textContent = rec ? `${Math.round(baseInt * 3.5)}d` : '4 days';
 
+  document.getElementById('fc-hidden').textContent = 'Tap here to reveal meaning & context';
   document.getElementById('fc-hidden').style.display = 'block';
   document.getElementById('fc-revealed').style.display = 'none';
 }
 
 function revealCard() {
+  if (!getFiltered().length) return;
   document.getElementById('fc-hidden').style.display = 'none';
   document.getElementById('fc-revealed').style.display = 'block';
 }
@@ -810,43 +897,64 @@ function prevCard() {
   renderCard();
 }
 
+let isRatingLock = false;
 function rateSM2(grade) {
-  stopAllAudio();
+  if (isRatingLock) return;
   const list = getFiltered();
   const item = list[currentIdx];
   if (!item) return;
+
+  isRatingLock = true;
+  stopAllAudio();
+
   const prev = srs[item.w] || { interval: 0, reps: 0 };
   let interval = 1;
   let nextDue = Date.now();
+  let flashClass = 'flash-good';
+  let feedbackMsg = '';
 
   if (grade === 1) {
     interval = 0;
     nextDue += 60 * 1000;
+    flashClass = 'flash-again';
+    feedbackMsg = `🔁 Again — "${item.w}" returns in 1 min`;
   } else if (grade === 2) {
     interval = prev.interval ? Math.max(1, Math.round(prev.interval * 1.2)) : 0.5;
     nextDue += interval * 86400 * 1000;
+    flashClass = 'flash-hard';
+    feedbackMsg = `🟠 Hard — Scheduled in ${interval < 1 ? '12 hrs' : interval + 'd'}`;
   } else if (grade === 3) {
     interval = prev.interval ? Math.round(prev.interval * 2.2) : 1;
     nextDue += interval * 86400 * 1000;
+    flashClass = 'flash-good';
+    feedbackMsg = `🟢 Good — Scheduled in ${interval}d`;
   } else {
     interval = prev.interval ? Math.round(prev.interval * 3.5) : 4;
     nextDue += interval * 86400 * 1000;
+    flashClass = 'flash-easy';
+    feedbackMsg = `⚡ Mastered — Scheduled in ${interval}d`;
   }
 
   srs[item.w] = { interval, reps: prev.reps + 1, nextDue };
   saveState();
 
-  // BUG FIX #2: In Due Queue, rated cards leave the queue so index 0 already holds the next card.
-  // In All / Category tabs, advance currentIdx forward so you move through the deck cleanly.
-  if (activeCat !== 'Due') {
-    currentIdx++;
-  }
-  renderCard();
+  // Tactile + Visual Feedback Flash before advancing
+  if (navigator.vibrate) { try { navigator.vibrate(grade === 1 ? [30, 30, 30] : 22); } catch (e) {} }
+  const cardEl = document.getElementById('flashcard');
+  cardEl.classList.add(flashClass);
+  showToast(feedbackMsg);
+
+  setTimeout(() => {
+    cardEl.classList.remove(flashClass);
+    if (activeCat !== 'Due') {
+      currentIdx++;
+    }
+    renderCard();
+    isRatingLock = false;
+  }, 240);
 }
 
-// BUG FIX #2: Intuitive Swipe Gestures
-// Swipe Right (finger moves left -> right) = Go Back to Previous Card
-// Swipe Left (finger moves right -> left) = Advance to Next Card
+// Swipe Support: Swipe Right = Previous Card, Swipe Left = Next Card
 let touchStartX = 0;
 const fcEl = document.getElementById('flashcard');
 fcEl.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
@@ -877,7 +985,7 @@ function deleteCurrentCard() {
 }
 
 // ==========================================
-// BUG FIX #3: TAP-TO-DEFINE & ONE-TAP ADD TO VAULT
+// TAP-TO-DEFINE & SAVE TO ANY CATEGORY
 // ==========================================
 async function lookupWord(rawWord, contextSentence = '') {
   const cleanW = rawWord.toLowerCase().replace(/[^a-z-]/g, '');
@@ -892,7 +1000,7 @@ async function lookupWord(rawWord, contextSentence = '') {
   const existing = words.find(x => x.w.toLowerCase() === cleanW);
   const addBtn = document.getElementById('dict-add-btn');
   if (existing) {
-    addBtn.textContent = '✅ Already in Your Vault';
+    addBtn.textContent = `✅ Already in Vault (${existing.cat})`;
     addBtn.disabled = true;
     addBtn.style.opacity = '0.65';
   } else {
@@ -904,7 +1012,6 @@ async function lookupWord(rawWord, contextSentence = '') {
   document.getElementById('dict-modal').classList.add('open');
   speakText(cleanW);
 
-  // If already in vault, show local data immediately
   if (existing) {
     activeLookup.ipa = existing.ipa;
     activeLookup.tr = existing.tr;
@@ -912,7 +1019,6 @@ async function lookupWord(rawWord, contextSentence = '') {
     document.getElementById('dict-tr').textContent = existing.tr;
   }
 
-  // Fetch Turkish translation (MyMemory API) + English IPA/Definition (DictionaryAPI) in parallel
   try {
     const [trRes, enRes] = await Promise.allSettled([
       fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanW)}&langpair=en|tr`),
@@ -954,11 +1060,12 @@ function addLookedUpWordToVault() {
   const exists = words.some(x => x.w.toLowerCase() === activeLookup.w.toLowerCase());
   if (exists) return;
 
+  const chosenCat = document.getElementById('dict-cat-select').value || 'Movies & Series';
   words.unshift({
     w: activeLookup.w,
     ipa: activeLookup.ipa || '/-/',
     tr: activeLookup.tr,
-    cat: 'YDS Verbs',
+    cat: chosenCat,
     ex: activeLookup.sentence || `Context: ${activeLookup.w}`
   });
   deletedWords = deletedWords.filter(d => d !== activeLookup.w.toLowerCase());
@@ -967,7 +1074,63 @@ function addLookedUpWordToVault() {
   renderCard();
   if (document.getElementById('view-list').style.display !== 'none') renderList();
   closeDict();
-  showToast(`⚡ Added "${activeLookup.w}" to your Vault!`);
+  showToast(`⚡ Added "${activeLookup.w}" to ${chosenCat}!`);
+}
+
+// ==========================================
+// QUICK ADD SINGLE WORD (AUTO-TRANSLATE & IPA)
+// ==========================================
+async function quickAddWord() {
+  const rawW = document.getElementById('quick-w').value.trim();
+  if (!rawW) {
+    showToast('⚠️ Enter an English word first');
+    return;
+  }
+  const existing = words.find(x => x.w.toLowerCase() === rawW.toLowerCase());
+  if (existing) {
+    showToast(`✅ "${rawW}" is already in your Vault!`);
+    return;
+  }
+
+  let trVal = document.getElementById('quick-tr').value.trim();
+  const catVal = document.getElementById('quick-cat').value || 'Movies & Series';
+  const exVal = document.getElementById('quick-ex').value.trim() || `Heard in context: "${rawW}"`;
+  let ipaVal = '/-/';
+
+  showToast('⏳ Fetching pronunciation & meaning...');
+
+  try {
+    const tasks = [
+      fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(rawW.split(' ')[0].toLowerCase())}`)
+    ];
+    if (!trVal) {
+      tasks.push(fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(rawW)}&langpair=en|tr`));
+    }
+    const results = await Promise.allSettled(tasks);
+    if (results[0].status === 'fulfilled' && results[0].value.ok) {
+      const enData = await results[0].value.json();
+      ipaVal = enData[0]?.phonetic || (enData[0]?.phonetics || []).find(p => p.text)?.text || '/-/';
+    }
+    if (!trVal && results[1]?.status === 'fulfilled' && results[1].value.ok) {
+      const trData = await results[1].value.json();
+      trVal = trData?.responseData?.translatedText || 'Çeviri eklenecek';
+    }
+  } catch (e) {}
+
+  if (!trVal) trVal = 'Çeviri eklenecek';
+
+  words.unshift({ w: rawW, ipa: ipaVal, tr: trVal, cat: catVal, ex: exVal });
+  deletedWords = deletedWords.filter(d => d !== rawW.toLowerCase());
+  saveState();
+  renderChips();
+  renderCard();
+  if (document.getElementById('view-list').style.display !== 'none') renderList();
+
+  document.getElementById('quick-w').value = '';
+  document.getElementById('quick-tr').value = '';
+  document.getElementById('quick-ex').value = '';
+  closeSync();
+  showToast(`🎬 Added "${rawW}" to ${catVal}!`);
 }
 
 // ==========================================
@@ -1002,6 +1165,8 @@ function buildInteractiveCloze(sentence, targetWord) {
 function nextQuiz() {
   stopAllAudio();
   quizAnswered = false;
+  const box = document.getElementById('quiz-box');
+  box.classList.remove('quiz-hit', 'quiz-miss');
   document.getElementById('q-feedback').style.display = 'none';
   if (words.length < 4) return;
 
@@ -1038,19 +1203,26 @@ function checkQuiz(btn, chosenW) {
   if (quizAnswered) return;
   quizAnswered = true;
   const allBtns = document.querySelectorAll('.opt-btn');
+  const box = document.getElementById('quiz-box');
+
   if (chosenW === currentQuizWord.w) {
     btn.classList.add('correct');
+    box.classList.add('quiz-hit');
     streak++;
-    showToast('🎯 Sniper Hit!');
+    if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
+    showToast(`🎯 Correct! Streak: ${streak} 🔥`);
   } else {
     btn.classList.add('wrong');
+    box.classList.add('quiz-miss');
     streak = 0;
+    if (navigator.vibrate) { try { navigator.vibrate([40, 40, 40]); } catch (e) {} }
     srs[currentQuizWord.w] = { interval: 0, reps: 0, nextDue: Date.now() };
     saveState();
     allBtns.forEach(b => {
       const targetLabel = drillMode === 'cloze' ? currentQuizWord.w : currentQuizWord.tr;
       if (b.textContent === targetLabel) b.classList.add('correct');
     });
+    showToast(`❌ Wrong — Sent back to Due Queue`);
   }
   document.getElementById('quiz-streak').textContent = `Streak: ${streak} 🔥`;
   const fb = document.getElementById('q-feedback');
@@ -1070,7 +1242,7 @@ function renderList() {
   document.getElementById('vault-list').innerHTML = filtered.map(x => `
     <div class="vault-item">
       <div>
-        <h3>${x.w} <span style="font-size:12px;color:var(--accent);font-weight:500;">${x.ipa}</span></h3>
+        <h3>${x.w} <span style="font-size:12px;color:var(--accent);font-weight:500;">${x.ipa}</span> <span class="tag" style="font-size:9px;padding:2px 7px;">${x.cat}</span></h3>
         <div class="tr">${x.tr}</div>
         <div class="ex">${makeSentenceInteractive(x.ex, x.ex)}</div>
       </div>
@@ -1092,9 +1264,10 @@ function switchTab(tab) {
   if (tab === 'list') renderList();
 }
 
-// Cloud Modal
-function openSync() {
+// Cloud & Add Modal
+function openSync(defaultCat = 'Movies & Series') {
   document.getElementById('sheet-url-input').value = sheetUrl;
+  document.getElementById('quick-cat').value = defaultCat;
   document.getElementById('sync-modal').classList.add('open');
 }
 function closeSync() { document.getElementById('sync-modal').classList.remove('open'); }
@@ -1103,7 +1276,7 @@ function saveSheetUrl() {
   const val = document.getElementById('sheet-url-input').value.trim();
   if (val) {
     sheetUrl = val;
-    localStorage.setItem('yds_vault_sheet_url_v4', sheetUrl);
+    localStorage.setItem('yds_vault_sheet_url_v5', sheetUrl);
   }
   closeSync();
   syncFromGoogleSheet(true);
@@ -1118,7 +1291,7 @@ function manualSync() {
     if (parts.length >= 3 && parts[0]) {
       const exists = words.some(x => x.w.toLowerCase() === parts[0].toLowerCase());
       if (!exists) {
-        words.unshift({ w: parts[0], ipa: parts[1] || '/-/', tr: parts[2], cat: parts[3] || 'YDS Verbs', ex: parts[4] || '' });
+        words.unshift({ w: parts[0], ipa: parts[1] || '/-/', tr: parts[2], cat: parts[3] || 'Movies & Series', ex: parts[4] || '' });
         added++;
       }
     }
