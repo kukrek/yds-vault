@@ -65,8 +65,8 @@
 
     .btn {
       border: 1px solid var(--border); background: var(--card-2); color: var(--text);
-      padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
       transition: transform 0.1s, background 0.15s;
     }
     .btn:active { transform: scale(0.95); }
@@ -334,10 +334,11 @@
     <div class="logo-badge">YDS</div>
     <div>
       <h1>YDS Vault <span class="cloud-dot" id="cloud-dot" title="Cloud Sync Status"></span></h1>
-      <span id="subtitle">63 Weapons • Ready</span>
+      <span id="subtitle">66 Weapons • Ready</span>
     </div>
   </div>
   <div class="header-actions">
+    <button class="btn" onclick="shuffleDeck(true)" title="Shuffle current deck">🔀</button>
     <button class="btn" onclick="syncFromGoogleSheet(true)" title="Pull latest from Google Sheet">🔄 Pull</button>
     <button class="btn btn-primary" onclick="openSync()">➕ / ☁️</button>
   </div>
@@ -574,15 +575,36 @@ const DEFAULT_WORDS = [
   {w:"refute", ipa:"/rɪˈfjuːt/", tr:"Çürütmek, yalanlamak, aksini kanıtlamak", cat:"YDS Verbs", ex:"New evidence completely refuted the earlier theory."},
   {w:"undermine", ipa:"/ˌʌndərˈmaɪn/", tr:"Baltalamak, zayıflatmak, altını oymak", cat:"YDS Verbs", ex:"False rumors can severely undermine public confidence."},
   {w:"demonstrate", ipa:"/ˈdemənstreɪt/", tr:"Göstermek, kanıtlamak, ortaya koymak", cat:"YDS Verbs", ex:"Clinical trials demonstrated a clear link between stress and cortisol."},
-  {w:"accumulate", ipa:"/əˈkjuːmjəleɪt/", tr:"Birikmek, biriktirmek, yığmak", cat:"YDS Verbs", ex:"Toxins can accumulate in tissues over prolonged periods."}
+  {w:"accumulate", ipa:"/əˈkjuːmjəleɪt/", tr:"Birikmek, biriktirmek, yığmak", cat:"YDS Verbs", ex:"Toxins can accumulate in tissues over prolonged periods."},
+  {w:"wear out", ipa:"/weər aʊt/", tr:"Aşınmak, eskimek, yıpranmak / aşırı yormak", cat:"Movies & Series", ex:"Continuous heavy traffic will eventually wear out the asphalt on this road."},
+  {w:"defy", ipa:"/dɪˈfaɪ/", tr:"Karşı gelmek, meydan okumak, hiçe saymak", cat:"Movies & Series", ex:"The local residents decided to defy the new regulations imposed by the municipality."},
+  {w:"interfere", ipa:"/ˌɪntərˈfɪər/", tr:"Müdahale etmek, karışmak, araya girmek", cat:"Movies & Series", ex:"External noise can seriously interfere with a student's ability to concentrate."}
 ];
 
-let words = JSON.parse(localStorage.getItem('yds_vault_words_v5') || 'null') || DEFAULT_WORDS;
-let srs = JSON.parse(localStorage.getItem('yds_vault_srs_v5') || '{}');
-let deletedWords = JSON.parse(localStorage.getItem('yds_vault_deleted_v5') || '[]');
-let sheetUrl = localStorage.getItem('yds_vault_sheet_url_v5') || DEFAULT_SHEET_URL;
+let words = JSON.parse(localStorage.getItem('yds_vault_words_v6') || 'null') || DEFAULT_WORDS;
+let srs = JSON.parse(localStorage.getItem('yds_vault_srs_v6') || '{}');
+let deletedWords = JSON.parse(localStorage.getItem('yds_vault_deleted_v6') || '[]');
+let sheetUrl = localStorage.getItem('yds_vault_sheet_url_v6') || DEFAULT_SHEET_URL;
+
+// Carry forward user progress from v5 if v6 is fresh
+if (!localStorage.getItem('yds_vault_migrated_v6')) {
+  const oldWords = JSON.parse(localStorage.getItem('yds_vault_words_v5') || 'null');
+  const oldSrs = JSON.parse(localStorage.getItem('yds_vault_srs_v5') || 'null');
+  const oldDel = JSON.parse(localStorage.getItem('yds_vault_deleted_v5') || 'null');
+  if (oldWords && Array.isArray(oldWords)) {
+    oldWords.forEach(ow => {
+      if (!words.some(w => w.w.toLowerCase() === ow.w.toLowerCase())) {
+        words.push(ow);
+      }
+    });
+  }
+  if (oldSrs) srs = { ...oldSrs, ...srs };
+  if (oldDel) deletedWords = Array.from(new Set([...deletedWords, ...oldDel]));
+  localStorage.setItem('yds_vault_migrated_v6', '1');
+}
 
 let activeCat = 'Due';
+let sessionOrder = []; // Randomized per app open / category switch / shuffle!
 let currentIdx = 0;
 let streak = 0;
 let drillMode = 'cloze';
@@ -590,10 +612,39 @@ let currentQuizWord = null;
 let quizAnswered = false;
 let activeLookup = { w: '', ipa: '/-/', tr: '', en: '', sentence: '' };
 
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// Rebuilds randomized session order so every app launch starts with fresh, unpredictable cards
+function rebuildSessionOrder(keepCurrentWord = null) {
+  const rawList = getRawCategoryWords();
+  const shuffled = shuffleArray(rawList.map(x => x.w));
+  if (keepCurrentWord && shuffled.includes(keepCurrentWord)) {
+    sessionOrder = [keepCurrentWord, ...shuffled.filter(w => w !== keepCurrentWord)];
+    currentIdx = 0;
+  } else {
+    sessionOrder = shuffled;
+    currentIdx = 0;
+  }
+}
+
+function shuffleDeck(manual = false) {
+  stopAllAudio();
+  rebuildSessionOrder();
+  renderCard();
+  if (manual) showToast('🔀 Deck shuffled randomly!');
+}
+
 function saveState() {
-  localStorage.setItem('yds_vault_words_v5', JSON.stringify(words));
-  localStorage.setItem('yds_vault_srs_v5', JSON.stringify(srs));
-  localStorage.setItem('yds_vault_deleted_v5', JSON.stringify(deletedWords));
+  localStorage.setItem('yds_vault_words_v6', JSON.stringify(words));
+  localStorage.setItem('yds_vault_srs_v6', JSON.stringify(srs));
+  localStorage.setItem('yds_vault_deleted_v6', JSON.stringify(deletedWords));
   updateStats();
 }
 
@@ -640,7 +691,6 @@ function speakText(text) {
     if (mySeq === speechSeq && btn) btn.classList.remove('playing');
   };
 
-  // 1. If we already cached the Dictionary MP3 URL for this word, play it instantaneously (0ms)
   const key = clean.toLowerCase();
   if (audioUrlCache[key]) {
     const audio = new Audio(audioUrlCache[key]);
@@ -651,7 +701,6 @@ function speakText(text) {
     return;
   }
 
-  // 2. Otherwise speak IMMEDIATELY via local device SpeechSynthesis (0ms network wait — never lags or queues!)
   let spokeLocally = false;
   if ('speechSynthesis' in window) {
     try {
@@ -669,7 +718,6 @@ function speakText(text) {
     } catch (e) {}
   }
 
-  // 3. Silently prefetch Dictionary MP3 in background for next tap (never fires late audio on current tap)
   if (!clean.includes(' ')) {
     const baseWord = key.replace(/[^a-z-]/g, '');
     if (baseWord) {
@@ -681,7 +729,6 @@ function speakText(text) {
           const usAudio = phonetics.find(p => p.audio && p.audio.includes('-us')) || phonetics.find(p => p.audio && p.audio.length > 0);
           if (usAudio) {
             audioUrlCache[key] = usAudio.audio;
-            // Only play right now if local SpeechSynthesis wasn't available at all
             if (!spokeLocally && mySeq === speechSeq) {
               const audio = new Audio(usAudio.audio);
               currentAudioObj = audio;
@@ -722,6 +769,7 @@ async function syncFromGoogleSheet(manualTrigger = false) {
     const data = JSON.parse(jsonStr);
     const rows = data.table?.rows || [];
 
+    const currentVisibleWord = getFiltered()[currentIdx]?.w || null;
     let added = 0;
     rows.forEach(r => {
       const cells = r.c || [];
@@ -736,7 +784,8 @@ async function syncFromGoogleSheet(manualTrigger = false) {
 
       const idx = words.findIndex(x => x.w.toLowerCase() === w.toLowerCase());
       if (idx === -1) {
-        words.unshift({ w, ipa, tr, cat, ex });
+        words.push({ w, ipa, tr, cat, ex });
+        sessionOrder.push(w);
         added++;
       } else {
         words[idx] = { w, ipa, tr, cat, ex };
@@ -745,6 +794,9 @@ async function syncFromGoogleSheet(manualTrigger = false) {
 
     saveState();
     renderChips();
+    if (added > 0) {
+      rebuildSessionOrder(currentVisibleWord);
+    }
     renderCard();
     if (document.getElementById('view-list').style.display !== 'none') renderList();
     dot.className = 'cloud-dot live';
@@ -762,7 +814,7 @@ async function syncFromGoogleSheet(manualTrigger = false) {
 }
 
 // ==========================================
-// SM-2 SPACED REPETITION & NO-STACKING DECK
+// SM-2 SPACED REPETITION & RANDOMIZED DECK
 // ==========================================
 function isDue(wordObj) {
   const rec = srs[wordObj.w];
@@ -770,16 +822,30 @@ function isDue(wordObj) {
   return Date.now() >= rec.nextDue;
 }
 
-function getFiltered() {
-  if (activeCat === 'Due') {
-    const dueList = words.filter(isDue);
-    // FIX: Never silently fall back to already-scheduled words when Due Queue hits 0!
-    return dueList;
-  }
+function getRawCategoryWords() {
+  if (activeCat === 'Due') return words.filter(isDue);
   if (activeCat === 'All') return words;
   if (activeCat === 'Learning') return words.filter(x => srs[x.w] && srs[x.w].interval < 4);
-  if (activeCat === 'Movies & Series') return words.filter(x => x.cat === 'Movies & Series' || x.cat === 'Street & Idioms');
+  if (activeCat === 'Movies & Series') {
+    return words.filter(x => x.cat === 'Movies & Series' || x.cat === 'Series & Media' || x.cat === 'Street & Idioms');
+  }
   return words.filter(x => x.cat === activeCat);
+}
+
+function getFiltered() {
+  const rawList = getRawCategoryWords();
+  if (!rawList.length) return [];
+  const wordMap = new Map(rawList.map(item => [item.w, item]));
+  const ordered = [];
+  sessionOrder.forEach(wKey => {
+    if (wordMap.has(wKey)) {
+      ordered.push(wordMap.get(wKey));
+      wordMap.delete(wKey);
+    }
+  });
+  // Append any newly added words that weren't in sessionOrder yet
+  wordMap.forEach(item => ordered.push(item));
+  return ordered;
 }
 
 function updateStats() {
@@ -812,7 +878,7 @@ function renderChips() {
 function setCat(c) {
   stopAllAudio();
   activeCat = c;
-  currentIdx = 0;
+  rebuildSessionOrder();
   renderChips();
   renderCard();
 }
@@ -827,12 +893,9 @@ function makeSentenceInteractive(sentence, fullContext) {
 
 function renderCard() {
   const list = getFiltered();
-  const cardEl = document.getElementById('flashcard');
   const sm2Grid = document.querySelector('.sm2-grid');
-  const navRow = document.querySelector('.nav-row');
 
   if (!list.length) {
-    // Clean "All Caught Up!" state when Due Queue reaches 0 — impossible to spam/stack ratings!
     document.getElementById('fc-cat').textContent = activeCat === 'Due' ? '🎯 Due Queue Complete' : activeCat;
     document.getElementById('fc-interval').textContent = '0 Due';
     document.getElementById('fc-word').textContent = 'All Caught Up! 🎉';
@@ -938,7 +1001,6 @@ function rateSM2(grade) {
   srs[item.w] = { interval, reps: prev.reps + 1, nextDue };
   saveState();
 
-  // Tactile + Visual Feedback Flash before advancing
   if (navigator.vibrate) { try { navigator.vibrate(grade === 1 ? [30, 30, 30] : 22); } catch (e) {} }
   const cardEl = document.getElementById('flashcard');
   cardEl.classList.add(flashClass);
@@ -970,6 +1032,7 @@ function deleteWordByName(wordStr) {
   if (!confirm(`Remove "${wordStr}" from your Vault?`)) return;
   stopAllAudio();
   words = words.filter(x => x.w !== wordStr);
+  sessionOrder = sessionOrder.filter(w => w !== wordStr);
   delete srs[wordStr];
   if (!deletedWords.includes(wordStr.toLowerCase())) deletedWords.push(wordStr.toLowerCase());
   saveState();
@@ -1068,6 +1131,7 @@ function addLookedUpWordToVault() {
     cat: chosenCat,
     ex: activeLookup.sentence || `Context: ${activeLookup.w}`
   });
+  sessionOrder.splice(currentIdx + 1, 0, activeLookup.w);
   deletedWords = deletedWords.filter(d => d !== activeLookup.w.toLowerCase());
   saveState();
   renderChips();
@@ -1120,6 +1184,7 @@ async function quickAddWord() {
   if (!trVal) trVal = 'Çeviri eklenecek';
 
   words.unshift({ w: rawW, ipa: ipaVal, tr: trVal, cat: catVal, ex: exVal });
+  sessionOrder.splice(currentIdx + 1, 0, rawW);
   deletedWords = deletedWords.filter(d => d !== rawW.toLowerCase());
   saveState();
   renderChips();
@@ -1276,7 +1341,7 @@ function saveSheetUrl() {
   const val = document.getElementById('sheet-url-input').value.trim();
   if (val) {
     sheetUrl = val;
-    localStorage.setItem('yds_vault_sheet_url_v5', sheetUrl);
+    localStorage.setItem('yds_vault_sheet_url_v6', sheetUrl);
   }
   closeSync();
   syncFromGoogleSheet(true);
@@ -1292,6 +1357,7 @@ function manualSync() {
       const exists = words.some(x => x.w.toLowerCase() === parts[0].toLowerCase());
       if (!exists) {
         words.unshift({ w: parts[0], ipa: parts[1] || '/-/', tr: parts[2], cat: parts[3] || 'Movies & Series', ex: parts[4] || '' });
+        sessionOrder.splice(currentIdx + 1, 0, parts[0]);
         added++;
       }
     }
@@ -1326,6 +1392,8 @@ link.rel = 'manifest';
 link.href = URL.createObjectURL(blob);
 document.head.appendChild(link);
 
+// Initial startup: build a fresh randomized order every time the app opens
+rebuildSessionOrder();
 updateStats();
 renderChips();
 renderCard();
